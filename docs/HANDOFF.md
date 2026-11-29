@@ -1,5 +1,11 @@
 # AI 協作交接
 
+## 2026-11-29 俯仰補償與圖5查核
+
+找到Drive論文與本機三車型Rank-1組成，已匯出results/rank1_components_20261129的PNG/SVG/CSV；b+a*C重建殘差三者皆0。此為既有模型重畫，非原論文圖或新pitch模型；能量比例與論文不同，原訓練來源仍待核實。論文直立中心投影高度的文字定義已找到，但未取得原始生成腳本。
+
+目前主線只有外參/地面約束、無pitch條件化高度補償，PitchLab校正推論尚未完成。建議先驗證水平虛擬相機，再評估pitch殘差模型；非零pitch下不能直接把h2D/h3D,proj當深度倍率。詳細定義、候選方案與限制見results/rank1_components_20261129/README.md（repo根目錄相對路徑）。未修改核心推論或舊資料。
+
 > **獨立審閱頁**：[下載含影片的離線預覽包](https://drive.google.com/file/d/1K3ZlBqmFOnGXu4FsNobm9I9f03OeqZHk/view?usp=drivesdk)，解壓開啟 `results/review_preview/index.html`。41,964,267 bytes，內容commit `ea21285`；ZIP、本機SHA256及Drive回讀檔名／大小／資料夾已驗證，遠端checksum未回傳。正式網站未變更。
 
 ## 最新交接：展示審閱預覽

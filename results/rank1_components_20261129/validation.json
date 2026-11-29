@@ -1,0 +1,62 @@
+[
+  {
+    "vehicle": "Compact",
+    "path": "/home/e114/Desktop/mono3d/GEMO3D/comp/com_rank_ratio_linear_model.pkl",
+    "sha256": "cf806da2c7e11d740c846bf77ff4c4abb6d300670ba81de2ea6d4173ddbfab78",
+    "reconstruction_max_abs": 0.0,
+    "energy": 0.9719219817598916,
+    "model_depth_definition": "z_model = z_raw = inference-time raw predicted depth",
+    "used_columns": {
+      "csv": "COM_MINI2\\angle_depth_sweep\\com_pose_log_with_corners.csv",
+      "target": "ratio_2d_3d_h = h2d_px / h3d_proj_px, no log",
+      "depth_axis": "rho = 2*(z-z_min)/(z_max-z_min)-1, no log-depth",
+      "angle_col": "angle_deg",
+      "depth_col": "center_depth_m",
+      "raw_depth_col": "depth_from_2d_bbox_h_m",
+      "h2d_col": "bb_h",
+      "h3d_col": "height3d_proj_px",
+      "conf_col": "yolo_conf",
+      "rows_used": 4764
+    }
+  },
+  {
+    "vehicle": "Sedan",
+    "path": "/home/e114/Desktop/mono3d/GEMO3D/comp/sed_rank_ratio_linear_model.pkl",
+    "sha256": "3673cebe3e69eb9d74aa7c3886867d62749de6daabceefadcfb0934e3fd70e9d",
+    "reconstruction_max_abs": 0.0,
+    "energy": 0.9862218930133522,
+    "model_depth_definition": "z_model = z_raw = inference-time raw predicted depth",
+    "used_columns": {
+      "csv": "SED_SUPB\\angle_depth_sweep\\sed_pose_log_with_corners.csv",
+      "target": "ratio_2d_3d_h = h2d_px / h3d_proj_px, no log",
+      "depth_axis": "rho = 2*(z-z_min)/(z_max-z_min)-1, no log-depth",
+      "angle_col": "angle_deg",
+      "depth_col": "center_depth_m",
+      "raw_depth_col": "depth_from_2d_bbox_h_m",
+      "h2d_col": "bb_h",
+      "h3d_col": "height3d_proj_px",
+      "conf_col": "yolo_conf",
+      "rows_used": 4916
+    }
+  },
+  {
+    "vehicle": "SUV",
+    "path": "/home/e114/Desktop/mono3d/GEMO3D/comp/suv2_rank_ratio_linear_model.pkl",
+    "sha256": "6649849edd72d007c5e30fed3c4f89b1003d76bfdc1b1a344775654f88925dd4",
+    "reconstruction_max_abs": 0.0,
+    "energy": 0.9892573117491994,
+    "model_depth_definition": "z_model = z_raw = inference-time raw predicted depth",
+    "used_columns": {
+      "csv": "SUV_X5M\\angle_depth_sweep\\suv_pose_log_with_corners.csv",
+      "target": "ratio_2d_3d_h = h2d_px / h3d_proj_px, no log",
+      "depth_axis": "rho = 2*(z-z_min)/(z_max-z_min)-1, no log-depth",
+      "angle_col": "angle_deg",
+      "depth_col": "center_depth_m",
+      "raw_depth_col": "depth_from_2d_bbox_h_m",
+      "h2d_col": "bb_h",
+      "h3d_col": "height3d_proj_px",
+      "conf_col": "yolo_conf",
+      "rows_used": 5101
+    }
+  }
+]
