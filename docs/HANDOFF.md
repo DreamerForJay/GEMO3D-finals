@@ -1,5 +1,7 @@
 # AI 協作交接
 
+> [圖5模型組成重畫／CSV／俯仰查核包](https://drive.google.com/file/d/13BVz0ulB4LIprQoreh7xw3pY8lu7yLnk/view)已上傳，287,593 bytes，內容commit 0f885cf。ZIP及Drive大小／檔名／父資料夾核對通過；只有本機SHA256，未取得遠端checksum。
+
 ## 2026-11-29 俯仰補償與圖5查核
 
 找到Drive論文與本機三車型Rank-1組成，已匯出results/rank1_components_20261129的PNG/SVG/CSV；b+a*C重建殘差三者皆0。此為既有模型重畫，非原論文圖或新pitch模型；能量比例與論文不同，原訓練來源仍待核實。論文直立中心投影高度的文字定義已找到，但未取得原始生成腳本。
