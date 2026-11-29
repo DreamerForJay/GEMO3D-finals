@@ -1,5 +1,7 @@
 # 決賽實驗與 Demo 更新 — 2026-11-18
 
+> [9頁Word報告、中文講稿與新實驗成果包](https://drive.google.com/file/d/1L2NuxdK4kid-I4L10Ltyxei0uQPAOV1I/view?usp=drivesdk)已上傳，3,378,553 bytes，內容commit 6c20f2a。ZIP及雲端名稱／大小／父資料夾驗證通過，僅有本機SHA256，遠端checksum未提供。
+
 ## 2026-11-29 會議交辦 新一輪實驗與Word報告
 
 已完成pitch_oncoming_20261129_v1五角度317張新CARLA生成及推論，62共同位置MAE依−10/−5/0/+5/+10為1.3045/1.0534/0.7885/2.3221/7.2630m。不是舊資料重畫。真實KITTI歷史3769張重配對，5–40m光軸Z之9754筆MAE12.8753m；設定未對齊，僅比較量級，不歸因pitch。
