@@ -1,5 +1,12 @@
 # 決賽實驗與 Demo 更新 — 2026-11-18
 
+## 2026-11-29 PPT 與 Word 雲端交付
+
+已將 [9頁PPT（逐頁中文講稿）](https://docs.google.com/presentation/d/1LZ2-JeIXGnVAZ5MSsnfCZu7U1gsGp21I/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true) 與 [Word報告及講稿](https://docs.google.com/document/d/1ILr-HF7F7AYDee70LWEFD1Dr8Cj_rjER/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true) 分別上傳至使用者明確確認的 GEMO3D-finals 資料夾。大小分別為 695,370 / 830,586 bytes；名稱、大小及父資料夾已回讀核對，本機 SHA256 見 results/cloud_upload_2026-11-29_ppt_word.json，遠端 checksum 未提供。PPT 結構、版面、重新匯入及9頁備忘稿驗證通過，逐頁預覽已檢視。原Word成果包及分享範圍保留。
+
+本次只整理交付，未重跑或更改實驗；俊翔組報告、幾何修正驗證、三車型泛化與同設定KITTI仍待完成。PPT及產製程式位於 results/pitch_meeting_20261129/presentation/。
+
+
 > [9頁Word報告、中文講稿與新實驗成果包](https://drive.google.com/file/d/1L2NuxdK4kid-I4L10Ltyxei0uQPAOV1I/view?usp=drivesdk)已上傳，3,378,553 bytes，內容commit 6c20f2a。ZIP及雲端名稱／大小／父資料夾驗證通過，僅有本機SHA256，遠端checksum未提供。
 
 ## 2026-11-29 會議交辦 新一輪實驗與Word報告

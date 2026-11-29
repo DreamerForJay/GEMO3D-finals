@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-29",
+  "status": "uploaded_and_metadata_verified",
+  "authorization": "User explicitly confirmed destination folder and requested both PPT and Word",
+  "source_data_commit": "6c20f2a",
+  "files": [
+    {
+      "local_path": "results/pitch_meeting_20261129/presentation/GEMO3D_Pitch_Meeting_20261129.pptx",
+      "local_sha256": "ed63b55e982a09df1bc1abe62521309c3944c096a7b42dfba4dc2134842795c8",
+      "bytes": 695370,
+      "cloud_metadata": {
+        "id": "1LZ2-JeIXGnVAZ5MSsnfCZu7U1gsGp21I",
+        "title": "GEMO3D_俯仰角實驗報告與中文講稿_20261129.pptx",
+        "mime_type": null,
+        "size": "695370",
+        "url": "https://docs.google.com/presentation/d/1LZ2-JeIXGnVAZ5MSsnfCZu7U1gsGp21I/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true",
+        "file_or_folder": null,
+        "created_time": null,
+        "modified_time": null,
+        "parent_ids": [
+          "1KhSc-MnMtK0IDHQUKcLMGUAKOs2ynonz"
+        ],
+        "drive_id": null,
+        "current_user_can_share": null,
+        "has_augmented_permissions": null,
+        "shared": null,
+        "permissions": null,
+        "source_visibility_status": "access_not_verified"
+      },
+      "remote_name_size_parent_verified": true,
+      "remote_checksum_verified": false
+    },
+    {
+      "local_path": "results/pitch_meeting_20261129/GEMO3D_俯仰角實驗報告與講稿.docx",
+      "local_sha256": "50f2f04ff124083ed8c441bf85e971689e4efcec96f5334686684f79915786b1",
+      "bytes": 830586,
+      "cloud_metadata": {
+        "id": "1ILr-HF7F7AYDee70LWEFD1Dr8Cj_rjER",
+        "title": "GEMO3D_俯仰角實驗報告與講稿_20261129.docx",
+        "mime_type": null,
+        "size": "830586",
+        "url": "https://docs.google.com/document/d/1ILr-HF7F7AYDee70LWEFD1Dr8Cj_rjER/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true",
+        "file_or_folder": null,
+        "created_time": null,
+        "modified_time": null,
+        "parent_ids": [
+          "1KhSc-MnMtK0IDHQUKcLMGUAKOs2ynonz"
+        ],
+        "drive_id": null,
+        "current_user_can_share": null,
+        "has_augmented_permissions": null,
+        "shared": null,
+        "permissions": null,
+        "source_visibility_status": "access_not_verified"
+      },
+      "remote_name_size_parent_verified": true,
+      "remote_checksum_verified": false
+    }
+  ],
+  "sharing_changed": false,
+  "previous_attempt": "PPT upload initially blocked; explicit destination confirmation subsequently received"
+}
