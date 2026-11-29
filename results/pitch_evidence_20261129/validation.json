@@ -1,0 +1,7 @@
+{
+  "rows": 634,
+  "recomputed_mae_matches_historical_10_groups_tolerance_m": 1e-08,
+  "source_bottom_transform_max_m": 8.28380213675076e-07,
+  "visual_inspection": "oncoming image contact sheet checked",
+  "no_new_inference": true
+}

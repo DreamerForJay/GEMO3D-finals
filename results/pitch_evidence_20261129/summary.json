@@ -1,0 +1,108 @@
+{
+  "oncoming": {
+    "vehicles": [
+      "vehicle.dodge.charger_2020"
+    ],
+    "common_positions": 62,
+    "cases": {
+      "m10": {
+        "pitch": -10,
+        "total": 64,
+        "matched": 64,
+        "absolute_error_m": 1.3094274258533063,
+        "signed_error_m": 1.306881854827057,
+        "yaw_error_deg": 21.609337971229913,
+        "bbox_over_fyH_Zcam": 1.2135717994928261
+      },
+      "m05": {
+        "pitch": -5,
+        "total": 64,
+        "matched": 64,
+        "absolute_error_m": 1.0481047701852206,
+        "signed_error_m": 1.0481047701852206,
+        "yaw_error_deg": 13.23743207360734,
+        "bbox_over_fyH_Zcam": 1.2088015510742762
+      },
+      "p00": {
+        "pitch": 0,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 0.7733503457250809,
+        "signed_error_m": -0.6966524389363125,
+        "yaw_error_deg": 5.579058242025465,
+        "bbox_over_fyH_Zcam": 1.213511784120397
+      },
+      "p05": {
+        "pitch": 5,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 2.3128703567218647,
+        "signed_error_m": -1.8412957688559848,
+        "yaw_error_deg": 7.123572253230333,
+        "bbox_over_fyH_Zcam": 1.227908868035914
+      },
+      "p10": {
+        "pitch": 10,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 7.274389531807648,
+        "signed_error_m": -3.6654383974608598,
+        "yaw_error_deg": 8.888581678887501,
+        "bbox_over_fyH_Zcam": 1.252607249465098
+      }
+    }
+  },
+  "overtake": {
+    "vehicles": [
+      "vehicle.dodge.charger_2020"
+    ],
+    "common_positions": 63,
+    "cases": {
+      "m10": {
+        "pitch": -10,
+        "total": 64,
+        "matched": 64,
+        "absolute_error_m": 1.5693542772491418,
+        "signed_error_m": 1.5669393228308486,
+        "yaw_error_deg": 49.98303550380041,
+        "bbox_over_fyH_Zcam": 1.2118340021363498
+      },
+      "m05": {
+        "pitch": -5,
+        "total": 64,
+        "matched": 64,
+        "absolute_error_m": 1.354318631795807,
+        "signed_error_m": 1.3495495255737346,
+        "yaw_error_deg": 15.672394682913248,
+        "bbox_over_fyH_Zcam": 1.206997192942631
+      },
+      "p00": {
+        "pitch": 0,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 1.5218061292920606,
+        "signed_error_m": -1.4447926719613728,
+        "yaw_error_deg": 6.97205330027214,
+        "bbox_over_fyH_Zcam": 1.2116251101531008
+      },
+      "p05": {
+        "pitch": 5,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 1.9622255515312648,
+        "signed_error_m": -1.3706148085589254,
+        "yaw_error_deg": 19.854684647704794,
+        "bbox_over_fyH_Zcam": 1.2259215704653772
+      },
+      "p10": {
+        "pitch": 10,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 7.125566569129966,
+        "signed_error_m": -3.740422493143519,
+        "yaw_error_deg": 48.74320513462884,
+        "bbox_over_fyH_Zcam": 1.2504977855135817
+      }
+    }
+  }
+}

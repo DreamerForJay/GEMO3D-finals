@@ -1,5 +1,11 @@
 # AI 協作交接
 
+## 2026-11-29 俯仰角實際影像與誤差重算
+
+新增results/pitch_evidence_20261129/index.html、8張獨立圖／照片、634筆CSV及來源SHA256，build_pitch_evidence.py可重建。兩場景共同位置62/63筆，+10°深度MAE 7.2744/7.1256m，底部座標轉換最大殘差8.284e-7m；10組重算與歷史摘要一致。是同一Charger兩場景，非三車型，亦非真實KITTI。第三交叉路口的非零車體姿態尚未加入。
+
+更正上次狀態：其他目錄已有局部影像水平化pilot，主線與三車型泛化仍未完成；本次未重跑pilot，不能宣稱已完成補償。完整定義／限制見results/pitch_evidence_20261129/README.md。後續需三車型控制矩陣、真實KITTI標定及獨立測試；相似曲線不是補償有效的證明。
+
 > [圖5模型組成重畫／CSV／俯仰查核包](https://drive.google.com/file/d/13BVz0ulB4LIprQoreh7xw3pY8lu7yLnk/view)已上傳，287,593 bytes，內容commit 0f885cf。ZIP及Drive大小／檔名／父資料夾核對通過；只有本機SHA256，未取得遠端checksum。
 
 ## 2026-11-29 俯仰補償與圖5查核
