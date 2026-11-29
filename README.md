@@ -1,5 +1,7 @@
 # GEMO3D 決賽補充實驗（實驗室伺服器執行用）
 
+> 最新會議報告：[CARLA五角度新實驗與Word中文講稿](results/pitch_meeting_20261129/README.md)，含真實KITTI誤差量級比較及車道線整合提案。
+
 > 最新俯仰角：[實際影像、曲線與634筆真值／誤差](results/pitch_evidence_20261129/README.md)；離線入口 results/pitch_evidence_20261129/index.html。
 
 > **獨立審閱頁**：[下載含影片的離線預覽包](https://drive.google.com/file/d/1K3ZlBqmFOnGXu4FsNobm9I9f03OeqZHk/view?usp=drivesdk)，解壓開啟 `results/review_preview/index.html`。41,964,267 bytes，內容commit `ea21285`；ZIP、本機SHA256及Drive回讀檔名／大小／資料夾已驗證，遠端checksum未回傳。正式網站未變更。
