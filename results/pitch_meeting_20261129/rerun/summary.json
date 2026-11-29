@@ -1,0 +1,55 @@
+{
+  "oncoming": {
+    "vehicles": [
+      "vehicle.dodge.charger_2020"
+    ],
+    "common_positions": 62,
+    "cases": {
+      "m10": {
+        "pitch": -10,
+        "total": 64,
+        "matched": 64,
+        "absolute_error_m": 1.3045173909735415,
+        "signed_error_m": 1.3019718199472923,
+        "yaw_error_deg": 21.62207704091681,
+        "bbox_over_fyH_Zcam": 1.2135717994928257
+      },
+      "m05": {
+        "pitch": -5,
+        "total": 64,
+        "matched": 64,
+        "absolute_error_m": 1.0534211541819585,
+        "signed_error_m": 1.0534211541819585,
+        "yaw_error_deg": 13.15755159158587,
+        "bbox_over_fyH_Zcam": 1.208801551074276
+      },
+      "p00": {
+        "pitch": 0,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 0.7885116360476614,
+        "signed_error_m": -0.7095556647427637,
+        "yaw_error_deg": 5.60223346071303,
+        "bbox_over_fyH_Zcam": 1.2135117841203973
+      },
+      "p05": {
+        "pitch": 5,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 2.3220500069485337,
+        "signed_error_m": -1.852068127346875,
+        "yaw_error_deg": 7.107567324111184,
+        "bbox_over_fyH_Zcam": 1.227908868035914
+      },
+      "p10": {
+        "pitch": 10,
+        "total": 63,
+        "matched": 63,
+        "absolute_error_m": 7.262953054675894,
+        "signed_error_m": -3.668848853272677,
+        "yaw_error_deg": 8.898987331747458,
+        "bbox_over_fyH_Zcam": 1.2526072494650977
+      }
+    }
+  }
+}

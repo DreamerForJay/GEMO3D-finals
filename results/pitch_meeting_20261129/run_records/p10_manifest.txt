@@ -1,0 +1,16 @@
+scenario=oncoming
+true_pitch_deg=10
+model_assumed_pitch_deg=0
+frames_limit=64
+seed=40
+camera_height_m=1.65
+raw=/home/e114/Desktop/carla/pitch_oncoming_20261129_v1/p10
+truth=/home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/KITTIDataset_Carla
+model_view=/home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/model_level_assumption
+vis=/home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/vis
+result=/home/e114/eval_kitti/build/results/pitch_oncoming_20261129_v1/p10
+dc08008c1970e0a50b91fda7a9e442ab8ed3035443d4355fd22baf2f18a19289  /home/e114/Desktop/carla/carla_two_kitti_exact_topbev_frside.py
+e464f9a8e072e5902013b586b59384f0170dc3a1c818d66f1b463ab3d60ea315  /home/e114/Desktop/mono3d/carla_pack_topbev.py
+b17c8b1d8a3b3955a012a9e31e4bcb7e1b9dbcc5322769ef0e48996d0d3e4e30  /home/e114/Desktop/mono3d/GEMO3D/gemo3d.py
+e45898528f4832ccd95f93b2f0cc40b864f081d41bef90fcc955f646fb1eb1c3  /home/e114/Documents/Codex/mono3d-pitch-study/config/study_config.sh
+21d01cec4a5102d7d40e74868b27278b6d041858ac42254f9c6d234658087bcf  /home/e114/Documents/Codex/mono3d-pitch-study/code/make_level_assumption.py

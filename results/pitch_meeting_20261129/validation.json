@@ -1,0 +1,19 @@
+{
+  "new_carla_frames": 317,
+  "frames_by_angle": {
+    "m10": 64,
+    "m05": 64,
+    "p00": 63,
+    "p05": 63,
+    "p10": 63
+  },
+  "all_rgb_images_nonblank": true,
+  "new_metric_identities": true,
+  "inference_source_hashes_unchanged": true,
+  "kitti_matched_rows": 12623,
+  "kitti_gt_one_to_one": true,
+  "word_render_pages": 9,
+  "word_all_pages_visually_reviewed": true,
+  "word_renderer": "Bundled LibreOffice + bundled Poppler, loaded with existing snap core24 libc compatibility; no desktop LibreOffice",
+  "word_sha256": "50f2f04ff124083ed8c441bf85e971689e4efcec96f5334686684f79915786b1"
+}

@@ -1,5 +1,5 @@
 """Recompute pitch evidence from current CARLA metadata, KITTI labels and predictions."""
-import csv,json,hashlib,math
+import csv,json,hashlib,math,argparse
 from pathlib import Path
 from itertools import product
 import numpy as np
@@ -8,11 +8,16 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'results/pitch_evidence_20261129'
+ap=argparse.ArgumentParser(description=__doc__)
+ap.add_argument('--output',default='results/pitch_evidence_20261129')
+ap.add_argument('--oncoming-study')
+args=ap.parse_args()
+OUT=ROOT/args.output
 OUT.mkdir(exist_ok=True)
 A=np.array([[0,1,0],[0,0,-1],[1,0,0.]])
 CASES=dict(m10=-10,m05=-5,p00=0,p05=5,p10=10)
 STUDIES={'oncoming':'pitch_oncoming_20261022_v1','overtake':'pitch_same_direction_overtake_20261022_v1'}
+if args.oncoming_study: STUDIES={'oncoming':args.oncoming_study}
 rows=[];sources={};pictures={};inventory={}
 def digest(p):
  sources[str(p)]=hashlib.sha256(p.read_bytes()).hexdigest()
@@ -45,13 +50,13 @@ for scene,study in STUDIES.items():
     if f and f[0]=='Car':
      b=np.clip(np.array(f[4:8],float),[0,0,0,0],[1242,375,1242,375]);cand.append((iou(clip,b),f,b))
    best=max(cand,key=lambda x:x[0]) if cand else None;matched=bool(best and best[0]>=.3)
-   r=dict(scene=scene,case=case,pitch_deg=pitch,image_id=ident,vehicle=o['blueprint'],position_key=str(o.get('manual_gap_m',ident)),gt_depth_m=gt,bottom_transform_residual_m=res,gt_bbox_height_px=box[3]-box[1],matched=matched,world_location=o['location'])
+   r=dict(scene=scene,case=case,pitch_deg=pitch,image_id=ident,vehicle=o['blueprint'],position_key=str(o.get('manual_gap_m',ident)),gt_depth_m=gt,gt_camera_z_m=float(cam.mean(0)[2]),bottom_transform_residual_m=res,gt_bbox_height_px=box[3]-box[1],matched=matched,world_location=o['location'])
    # Ratio here uses camera optical center depth, not Figure 5's projected vertical segment.
    r['bbox_over_fyH_Zcam']=(box[3]-box[1])*cam.mean(0)[2]/(k['fy']*h)
    r['center_representation_difference_m']=float(np.linalg.norm(cam.mean(0)-(bottom+[0,-h/2,0])))
    if matched:
     f=best[1];pc=np.array(f[11:14],float)+[0,-float(f[8])/2,0];pz=(pc@A@level.T@A.T)[2]
-    r.update(pred_depth_m=pz,signed_error_m=pz-gt,absolute_error_m=abs(pz-gt),yaw_error_deg=abs((np.rad2deg(float(f[14])-float(lab[14]))+180)%360-180),center_error_m=float(np.linalg.norm(pc-cam.mean(0))))
+    r.update(pred_camera_z_m=float(pc[2]),camera_z_error_m=float(pc[2]-cam.mean(0)[2]),pred_depth_m=pz,signed_error_m=pz-gt,absolute_error_m=abs(pz-gt),yaw_error_deg=abs((np.rad2deg(float(f[14])-float(lab[14]))+180)%360-180),center_error_m=float(np.linalg.norm(pc-cam.mean(0))))
    rows.append(r);pictures[scene,case,r['position_key']]=(base/'training/image_2'/f'{ident}.png',clip,best[2] if matched else None)
 summary={}
 for scene in STUDIES:

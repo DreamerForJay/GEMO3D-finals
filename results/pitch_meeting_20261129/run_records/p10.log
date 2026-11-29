@@ -1,0 +1,164 @@
+Scenario: oncoming
+Pitch: 10 degrees (positive = up, negative = down)
+RAW: /home/e114/Desktop/carla/pitch_oncoming_20261129_v1/p10
+TRUTH DATA: /home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/KITTIDataset_Carla
+MODEL VIEW: /home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/model_level_assumption
+VIS: /home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/vis
+RESULT: /home/e114/eval_kitti/build/results/pitch_oncoming_20261129_v1/p10
+CARLA server: 127.0.0.1:2012 (use a dedicated server)
+CARLA server version: 0.9.15-dirty
+System disk free GiB before run: 32.2
+RAW_BASE free GiB before run: 32.2
+DATA_BASE free GiB before run: 32.2
+RESULT_BASE free GiB before run: 32.2
+[MANUAL MODE]
+  mode = opposite_approach
+  road/lane/s = 8 -1 100.0
+  ego_tf = Transform(Location(x=396.315186, y=218.539551, z=0.007969), Rotation(pitch=0.000000, yaw=-90.012085, roll=0.000000))
+  lead_tf = Transform(Location(x=392.806366, y=176.740280, z=0.001784), Rotation(pitch=0.000000, yaw=89.987915, roll=0.000000))
+  lateral_vec = Location(x=-3.500000, y=0.000738, z=0.000000)
+  init_camera_depth_gap = 40.0
+  init_actor_gap = 41.8
+  XY_dist = 41.946285175635325
+[INFO] vehicle autopilot + physics disabled; placement is controlled only by set_transform()
+[OK] packed 000000.png -> id=000000 | bev=yes | fr=yes | side=yes
+[OK] packed 000001.png -> id=000001 | bev=yes | fr=yes | side=yes
+[OK] packed 000002.png -> id=000002 | bev=yes | fr=yes | side=yes
+[OK] packed 000003.png -> id=000003 | bev=yes | fr=yes | side=yes
+[OK] packed 000004.png -> id=000004 | bev=yes | fr=yes | side=yes
+[OK] packed 000005.png -> id=000005 | bev=yes | fr=yes | side=yes
+[OK] packed 000006.png -> id=000006 | bev=yes | fr=yes | side=yes
+[OK] packed 000007.png -> id=000007 | bev=yes | fr=yes | side=yes
+[OK] packed 000008.png -> id=000008 | bev=yes | fr=yes | side=yes
+[OK] packed 000009.png -> id=000009 | bev=yes | fr=yes | side=yes
+[OK] packed 000010.png -> id=000010 | bev=yes | fr=yes | side=yes
+[OK] packed 000011.png -> id=000011 | bev=yes | fr=yes | side=yes
+[OK] packed 000012.png -> id=000012 | bev=yes | fr=yes | side=yes
+[OK] packed 000013.png -> id=000013 | bev=yes | fr=yes | side=yes
+[OK] packed 000014.png -> id=000014 | bev=yes | fr=yes | side=yes
+[OK] packed 000015.png -> id=000015 | bev=yes | fr=yes | side=yes
+[OK] packed 000016.png -> id=000016 | bev=yes | fr=yes | side=yes
+[OK] packed 000017.png -> id=000017 | bev=yes | fr=yes | side=yes
+[OK] packed 000018.png -> id=000018 | bev=yes | fr=yes | side=yes
+[OK] packed 000019.png -> id=000019 | bev=yes | fr=yes | side=yes
+[OK] packed 000020.png -> id=000020 | bev=yes | fr=yes | side=yes
+[OK] packed 000021.png -> id=000021 | bev=yes | fr=yes | side=yes
+[OK] packed 000022.png -> id=000022 | bev=yes | fr=yes | side=yes
+[OK] packed 000023.png -> id=000023 | bev=yes | fr=yes | side=yes
+[OK] packed 000024.png -> id=000024 | bev=yes | fr=yes | side=yes
+[OK] packed 000025.png -> id=000025 | bev=yes | fr=yes | side=yes
+[OK] packed 000026.png -> id=000026 | bev=yes | fr=yes | side=yes
+[OK] packed 000027.png -> id=000027 | bev=yes | fr=yes | side=yes
+[OK] packed 000028.png -> id=000028 | bev=yes | fr=yes | side=yes
+[OK] packed 000029.png -> id=000029 | bev=yes | fr=yes | side=yes
+[OK] packed 000030.png -> id=000030 | bev=yes | fr=yes | side=yes
+[OK] packed 000031.png -> id=000031 | bev=yes | fr=yes | side=yes
+[OK] packed 000032.png -> id=000032 | bev=yes | fr=yes | side=yes
+[OK] packed 000033.png -> id=000033 | bev=yes | fr=yes | side=yes
+[OK] packed 000034.png -> id=000034 | bev=yes | fr=yes | side=yes
+[OK] packed 000035.png -> id=000035 | bev=yes | fr=yes | side=yes
+[OK] packed 000036.png -> id=000036 | bev=yes | fr=yes | side=yes
+[OK] packed 000037.png -> id=000037 | bev=yes | fr=yes | side=yes
+[OK] packed 000038.png -> id=000038 | bev=yes | fr=yes | side=yes
+[OK] packed 000039.png -> id=000039 | bev=yes | fr=yes | side=yes
+[OK] packed 000040.png -> id=000040 | bev=yes | fr=yes | side=yes
+[OK] packed 000041.png -> id=000041 | bev=yes | fr=yes | side=yes
+[OK] packed 000042.png -> id=000042 | bev=yes | fr=yes | side=yes
+[OK] packed 000043.png -> id=000043 | bev=yes | fr=yes | side=yes
+[OK] packed 000044.png -> id=000044 | bev=yes | fr=yes | side=yes
+[OK] packed 000045.png -> id=000045 | bev=yes | fr=yes | side=yes
+[OK] packed 000046.png -> id=000046 | bev=yes | fr=yes | side=yes
+[OK] packed 000047.png -> id=000047 | bev=yes | fr=yes | side=yes
+[OK] packed 000048.png -> id=000048 | bev=yes | fr=yes | side=yes
+[OK] packed 000049.png -> id=000049 | bev=yes | fr=yes | side=yes
+[OK] packed 000050.png -> id=000050 | bev=yes | fr=yes | side=yes
+[OK] packed 000051.png -> id=000051 | bev=yes | fr=yes | side=yes
+[OK] packed 000052.png -> id=000052 | bev=yes | fr=yes | side=yes
+[OK] packed 000053.png -> id=000053 | bev=yes | fr=yes | side=yes
+[OK] packed 000054.png -> id=000054 | bev=yes | fr=yes | side=yes
+[OK] packed 000055.png -> id=000055 | bev=yes | fr=yes | side=yes
+[OK] packed 000056.png -> id=000056 | bev=yes | fr=yes | side=yes
+[OK] packed 000057.png -> id=000057 | bev=yes | fr=yes | side=yes
+[OK] packed 000058.png -> id=000058 | bev=yes | fr=yes | side=yes
+[OK] packed 000059.png -> id=000059 | bev=yes | fr=yes | side=yes
+[OK] packed 000060.png -> id=000060 | bev=yes | fr=yes | side=yes
+[OK] packed 000061.png -> id=000061 | bev=yes | fr=yes | side=yes
+[OK] packed 000062.png -> id=000062 | bev=yes | fr=yes | side=yes
+[DONE] packed pseudo-KITTI root = /home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/KITTIDataset_Carla
+       image_2/calib/label_2/meta/bev_iou/fr_iou/side_iou ready | bev=63 fr=63 side=63
+Packed frames with expected pitch: 63
+Prepared 63 frames: /home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/model_level_assumption
+[egonet_ori] EgoNet initialised on cuda, cfg='/home/e114/Desktop/mono3d/EgoNet-master/configs/KITTI_inference:test_submission.yml'
+[vehclf] loaded comp pkl for compact: /home/e114/Desktop/mono3d/comp/sed_rank_ratio_linear_model.pkl (rank1_ratio_linear_depth_svd_unconstrained)
+[vehclf] loaded comp pkl for sedan: /home/e114/Desktop/mono3d/comp/14_1.65_skoda_superb.pkl (angle_depth_error_additive_legacy)
+[vehclf] loaded comp pkl for suv: /home/e114/Desktop/mono3d/comp/16_1.65_bmw_x5m_SUV.pkl (angle_depth_error_additive_legacy)
+[vehclf] loaded comp pkl for van: /home/e114/Desktop/mono3d/comp/3_vellfire.pkl (angle_depth_error_additive_legacy)
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+[OK] 50/63 done
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+Processing egonet_inmem_0
+[OK] 63/63 done
+[DONE] pred meta written to: /home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p10/vis/pred_meta.csv
+[DONE] predictions written to: /home/e114/eval_kitti/build/results/pitch_oncoming_20261129_v1/p10/pred/data
+[OK] wrote: /home/e114/eval_kitti/build/results/pitch_oncoming_20261129_v1/p10/pairs.csv (rows=55)
+Completed p10. Results: /home/e114/eval_kitti/build/results/pitch_oncoming_20261129_v1/p10/pairs.csv
