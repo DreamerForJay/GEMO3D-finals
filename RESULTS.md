@@ -1,5 +1,7 @@
 # 決賽實驗與 Demo 更新 — 2026-11-18
 
+> [俯仰實際影像與數據包](https://drive.google.com/file/d/19WJRPhPA2MQC21qPQgMeUG3wDkP1kPsS/view?usp=drivesdk)已上傳；1,916,879 bytes，內容commit c6914b9。ZIP與雲端名稱／大小／父資料夾核對通過，遠端checksum未提供。
+
 ## 2026-11-29 俯仰角實際影像與誤差重算
 
 新增results/pitch_evidence_20261129/index.html、8張獨立圖／照片、634筆CSV及來源SHA256，build_pitch_evidence.py可重建。兩場景共同位置62/63筆，+10°深度MAE 7.2744/7.1256m，底部座標轉換最大殘差8.284e-7m；10組重算與歷史摘要一致。是同一Charger兩場景，非三車型，亦非真實KITTI。第三交叉路口的非零車體姿態尚未加入。
