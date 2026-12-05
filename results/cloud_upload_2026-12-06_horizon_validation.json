@@ -1,0 +1,14 @@
+{
+  "content_commit": "cf1802d",
+  "url": "https://drive.google.com/file/d/1OteQrDSuBZ2xKDJo-9NLCEOqdNyv5zMs/view?usp=drivesdk",
+  "file_id": "1OteQrDSuBZ2xKDJo-9NLCEOqdNyv5zMs",
+  "folder_id": "1KhSc-MnMtK0IDHQUKcLMGUAKOs2ynonz",
+  "bytes": 19038,
+  "local_sha256": "4175ac818c04b97fc7c82c3e67bf220b6388facd7250a77d43f8cc058e5f2733",
+  "zip_crc_verified": true,
+  "entries": 8,
+  "metadata_name_size_parent_verified": true,
+  "remote_checksum_verified": false,
+  "invalid_superseded_upload": "1kyYuz-uDHEBmA9b7icIZf_W4Z4ZsfFDe",
+  "invalid_reason": "First packaging attempt failed on git-quoted Unicode filename; empty upload renamed INVALID_EMPTY_DO_NOT_USE. Use v2 only."
+}

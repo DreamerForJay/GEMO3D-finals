@@ -1,5 +1,7 @@
 # 決賽實驗與 Demo 更新 — 2026-11-18
 
+> [下載驗證工具／Excel／會議話術包 v2](https://drive.google.com/file/d/1OteQrDSuBZ2xKDJo-9NLCEOqdNyv5zMs/view?usp=drivesdk)：19,038 bytes，8檔，內容 cf1802d；ZIP與雲端metadata驗證通過。首次空包已標記無效，請使用v2。
+
 ## 2026-12-06 郭教授假設驗證規格實作
 
 新增 tools/horizon_validation/measure.py（OpenCV四點／資料夾／逐圖標定／儲存圖與統計）、outputs/horizon_20261206/俯仰角量測模板.xlsx、results/horizon_validation_20261206/README.md（公式推導、選圖規範、A/B及不確定情境講稿）與 sensitivity.csv。3項幾何測試、真實影像無視窗重放、Excel變更輸入與公式及視覺驗證通過；未實際操控OpenCV滑鼠視窗或原生Excel。
