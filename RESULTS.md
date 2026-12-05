@@ -1,5 +1,9 @@
 # 決賽實驗與 Demo 更新 — 2026-11-18
 
+## 2026-12-06 滅點／地平線量測工具（CARLA vs KITTI pitch）
+
+新增 measure_horizon_vp.py：人工點選左右車道線求滅點，輸出地平線 Y、相對高度%，並依 calib P2 換算 pitch（上抬為正，與 CARLA mount_rpy 同號）。CARLA pitch_oncoming_20261129_v1 五角度 000000 與 meta 真值誤差 ≤ ±0.05°，公式與符號驗證通過（test_measure_horizon_vp.py）。參考量測：CARLA p00/000000 Y=173.0px（46.13%，+0.01°）；KITTI 001350 Y=169.3px（45.15%，−0.28°），兩者 fy、cy 相同，Δpitch=−0.29°。參考點由 Hough 線段取得後人工確認，非使用者親手點選。KITTI 僅單張，含動態俯仰與坡度，不能當成固定安裝角；需多張平坦直線路段統計。成果、操作方式與限制見 results/horizon_vp_20261206/README.md。未更動推論或既有成果，未上傳雲端。
+
 ## 2026-11-29 PPT 與 Word 雲端交付
 
 已將 [9頁PPT（逐頁中文講稿）](https://docs.google.com/presentation/d/1LZ2-JeIXGnVAZ5MSsnfCZu7U1gsGp21I/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true) 與 [Word報告及講稿](https://docs.google.com/document/d/1ILr-HF7F7AYDee70LWEFD1Dr8Cj_rjER/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true) 分別上傳至使用者明確確認的 GEMO3D-finals 資料夾。大小分別為 695,370 / 830,586 bytes；名稱、大小及父資料夾已回讀核對，本機 SHA256 見 results/cloud_upload_2026-11-29_ppt_word.json，遠端 checksum 未提供。PPT 結構、版面、重新匯入及9頁備忘稿驗證通過，逐頁預覽已檢視。原Word成果包及分享範圍保留。

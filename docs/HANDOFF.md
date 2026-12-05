@@ -1,5 +1,9 @@
 # AI 協作交接
 
+## 2026-12-06 滅點／地平線量測工具
+
+新增 measure_horizon_vp.py（GUI 點選，或用 --points 重放）、test_measure_horizon_vp.py，成果在 results/horizon_vp_20261206/。CARLA 五角度驗證誤差 ≤ ±0.05°；KITTI 001350 單張估計 −0.28°（Δpitch vs CARLA 0° 為 −0.29°）。下一步：使用者親手點選複核；挑選多張 KITTI 平坦直線路段做統計，才能討論 KITTI 的安裝 pitch；可接 PitchLab／車道線整合，作為 pitch 估計的來源。未追蹤的 PitchLab／tests 仍不動。
+
 ## 2026-11-29 PPT 與 Word 雲端交付
 
 已將 [9頁PPT（逐頁中文講稿）](https://docs.google.com/presentation/d/1LZ2-JeIXGnVAZ5MSsnfCZu7U1gsGp21I/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true) 與 [Word報告及講稿](https://docs.google.com/document/d/1ILr-HF7F7AYDee70LWEFD1Dr8Cj_rjER/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true) 分別上傳至使用者明確確認的 GEMO3D-finals 資料夾。大小分別為 695,370 / 830,586 bytes；名稱、大小及父資料夾已回讀核對，本機 SHA256 見 results/cloud_upload_2026-11-29_ppt_word.json，遠端 checksum 未提供。PPT 結構、版面、重新匯入及9頁備忘稿驗證通過，逐頁預覽已檢視。原Word成果包及分享範圍保留。

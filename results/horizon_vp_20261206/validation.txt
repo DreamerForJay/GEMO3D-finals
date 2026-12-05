@@ -1,0 +1,10 @@
+PASS test_intersect_known_point
+PASS test_parallel_returns_none
+PASS test_pitch_sign_carla_convention
+PASS test_measure_fields
+PASS test_carla_angles_against_meta
+m10: meta=-10.0°  est=-9.95°  err=+0.05°
+m05: meta=-5.0°  est=-5.03°  err=-0.03°
+p00: meta=+0.0°  est=-0.00°  err=-0.00°
+p05: meta=+5.0°  est=+4.98°  err=-0.02°
+p10: meta=+10.0°  est=+10.03°  err=+0.03°
