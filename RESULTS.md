@@ -1,5 +1,23 @@
 # 決賽實驗與 Demo 更新 — 2026-11-18
 
+## 2026-12-06 v2 滅點量測網頁＋KITTI 13 張統計
+
+使用者反映 v1 需要自己點 4 個點、不知道每一點的意義，難以上手，因此改為離線網頁 results/horizon_vp_tool/index.html：
+- 線已自動偵測並畫好，使用者可以拖曳微調（附放大鏡、方向鍵微調），或直接輸入座標，結果即時更新。
+- 有三個分頁：原理說明、逐張檢查、比較結果與匯出（CSV、簡報 PNG、JSON 標註備份）。
+
+自動偵測結果（**尚未經人工逐張確認**）：
+- CARLA 五角度盲測，最大誤差 0.11°。
+- KITTI 13 張目視挑選的平直路段：平均 −0.02° ± 0.28°（範圍 −0.52～+0.28°）。
+- KITTI 與 CARLA 0° 相差 −0.13°（≈1.6 px），小於 KITTI 本身的張與張差異 → 看不出兩者的安裝俯仰角有明顯差異。
+
+限制：
+- 13 張的 calib 都是 cy=172.854，還沒涵蓋其他錄製日期。
+- 選圖非隨機。
+- 單張 pitch 混有車身動態俯仰與坡度。
+
+重建：build_horizon_vp_page.py；驗證：validate_horizon_vp_page.cjs（拖曳、方向鍵、還原、排除、持久化、匯出，無頁面錯誤）。簡報圖放在 results/horizon_vp_tool/figures/。v1 工具與成果保留。
+
 ## 2026-12-06 滅點／地平線量測工具（CARLA vs KITTI pitch）
 
 新增 measure_horizon_vp.py：人工點選左右車道線求滅點，輸出地平線 Y、相對高度%，並依 calib P2 換算 pitch（上抬為正，與 CARLA mount_rpy 同號）。CARLA pitch_oncoming_20261129_v1 五角度 000000 與 meta 真值誤差 ≤ ±0.05°，公式與符號驗證通過（test_measure_horizon_vp.py）。參考量測：CARLA p00/000000 Y=173.0px（46.13%，+0.01°）；KITTI 001350 Y=169.3px（45.15%，−0.28°），兩者 fy、cy 相同，Δpitch=−0.29°。參考點由 Hough 線段取得後人工確認，非使用者親手點選。KITTI 僅單張，含動態俯仰與坡度，不能當成固定安裝角；需多張平坦直線路段統計。成果、操作方式與限制見 results/horizon_vp_20261206/README.md。未更動推論或既有成果，未上傳雲端。

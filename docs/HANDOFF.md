@@ -1,5 +1,22 @@
 # AI 協作交接
 
+> ⚠ 2026-12-06 已改寫 Git 歷史（作者統一為 DreamerForJay，移除 AI 共同作者標記），所有 commit 編號都已改變。文件中的舊編號請查 [COMMIT_REMAP_2026-12-06.md](COMMIT_REMAP_2026-12-06.md)。其他電腦或 AI 的舊副本請重新 clone，或執行 `git fetch && git reset --hard origin/main`（先確認本機沒有未推送的工作）。之後的 commit 一律用使用者身分，不加 Co-Authored-By。
+
+## 2026-12-06 v2 滅點量測網頁（目前入口）
+
+入口：results/horizon_vp_tool/index.html（離線，雙擊即可開）；說明見同目錄的 README.md。偵測與圖表用 build_horizon_vp_page.py 產生，用 validate_horizon_vp_page.cjs 驗證。
+
+目前狀態：
+- 數字來自自動偵測，尚未人工確認。
+- CARLA 盲測最大誤差 0.11°。
+- KITTI 13 張平均 −0.02° ± 0.28°，與 CARLA 0° 相差 −0.13°。
+
+下一步（依優先順序）：
+1. 使用者在網頁上逐張確認或排除 18 張，再用「備份標註」匯出 JSON 存進 results/horizon_vp_tool/，鎖定可以引用的數字。
+2. 擴大 KITTI 樣本：涵蓋其他 calib（例如 cy≈180.5）的錄製日期，每組至少 10 張；若能取得 KITTI raw 連續序列，就量逐幀的 pitch，把安裝角和車身動態俯仰分開。
+3. 既然安裝 pitch 看起來一致，KITTI 歷史 MAE 12.88 m 的原因應該改往推論設定未對齊、車型與尺寸先驗等方向查，優先做「同設定 KITTI 新推論」。
+4. 把自動滅點偵測接到 pitch 補償：先在 CARLA p05、p10 上用估計的 pitch 做水平化或幾何修正，看 +10° 的 MAE 7.26 m 能不能降下來（車道線整合提案的第一個可驗證步驟）。
+
 ## 2026-12-06 滅點／地平線量測工具
 
 新增 measure_horizon_vp.py（GUI 點選，或用 --points 重放）、test_measure_horizon_vp.py，成果在 results/horizon_vp_20261206/。CARLA 五角度驗證誤差 ≤ ±0.05°；KITTI 001350 單張估計 −0.28°（Δpitch vs CARLA 0° 為 −0.29°）。下一步：使用者親手點選複核；挑選多張 KITTI 平坦直線路段做統計，才能討論 KITTI 的安裝 pitch；可接 PitchLab／車道線整合，作為 pitch 估計的來源。未追蹤的 PitchLab／tests 仍不動。

@@ -1,0 +1,11 @@
+{
+  "carla_max_abs_err_deg": 0.10872463969410714,
+  "kitti_n": 13,
+  "kitti_mean_deg": -0.0217621220058329,
+  "kitti_sd_deg": 0.27540229457023424,
+  "kitti_min_deg": -0.515487399614085,
+  "kitti_max_deg": 0.2763694526661591,
+  "carla0_est_deg": 0.10872463969410714,
+  "diff_kitti_minus_carla0_deg": -0.13048676169994006,
+  "note": "auto-detected lines, not yet human-verified; single camera calib cy=172.854 for all listed images"
+}

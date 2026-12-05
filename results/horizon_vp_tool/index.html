@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>滅點／地平線量測：CARLA vs KITTI 相機俯仰角</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--blue:#1f6fd1;--red:#d23c3c;--green:#1e9e4a;--orange:#e08a1e;--ink:#1d2430;--mute:#667085;--line:#d9dee7;--bg:#f5f7fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 22px;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}
+header .sub{color:var(--mute);font-size:14px}
+nav.tabs{display:flex;gap:4px;padding:0 22px;background:#fff;border-bottom:1px solid var(--line)}
+nav.tabs button{border:0;background:none;padding:10px 16px;font-size:15px;cursor:pointer;border-bottom:3px solid transparent;color:var(--mute)}
+nav.tabs button.on{color:var(--ink);border-color:var(--blue);font-weight:600}
+main{padding:18px 22px}
+.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:230px 1fr 320px;gap:16px;align-items:start}
+@media (max-width:1300px){.grid{grid-template-columns:200px 1fr}.grid .side{grid-column:1/-1}}
+.list{max-height:78vh;overflow:auto}
+.list h3{font-size:13px;color:var(--mute);margin:10px 0 6px;letter-spacing:.05em}
+.item{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:14px;border:1px solid transparent}
+.item:hover{background:#eef3fb}.item.on{background:#e3edfb;border-color:#b7cdf0}
+.item .v{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.item .nm{white-space:nowrap}.item .v{white-space:nowrap;margin-left:8px}
+label.btn{font-size:14px;display:inline-flex;align-items:center}
+.badge{font-size:11px;padding:1px 6px;border-radius:9px;margin-left:6px}
+.b-auto{background:#eef0f3;color:#556}.b-adj{background:#fff2dc;color:#a05e00}.b-ok{background:#dff5e6;color:#17733a}.b-ex{background:#fbe3e3;color:#a33}
+.stage{position:relative}
+#cv{width:100%;border-radius:8px;cursor:crosshair;display:block;background:#000;touch-action:none}
+#loupe{position:absolute;width:170px;height:170px;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none;display:none}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 12px;font-size:14px;cursor:pointer}
+button.btn:hover{background:#f0f4fa}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}button.pri:hover{background:#185bb0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv b{font-variant-numeric:tabular-nums}
+.muted{color:var(--mute);font-size:13px;line-height:1.6}
+.coords{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 6px;font-size:13px;align-items:center}
+.coords input{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:5px;font-variant-numeric:tabular-nums}
+.step{display:flex;gap:10px;margin:8px 0;font-size:14px;line-height:1.6}
+.step .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;text-align:center;line-height:24px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+.warn{background:#fff7e6;border:1px solid #f3d19c;border-radius:8px;padding:8px 12px;font-size:13px;color:#7a4b00;margin-top:8px}
+canvas.chart{width:100%;background:#fff;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:1100px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>滅點／地平線量測</h1>
+  <span class="sub">比較 CARLA 模擬與 KITTI 真實影像的相機俯仰角（pitch）｜GEMO3D-finals</span>
+</header>
+<nav class="tabs">
+  <button data-tab="learn" class="on">① 這在量什麼？</button>
+  <button data-tab="measure">② 檢查與微調</button>
+  <button data-tab="compare">③ 比較結果與匯出</button>
+</nav>
+<main>
+
+<!-- ① 原理 -->
+<section class="tab on" id="tab-learn">
+  <div class="two">
+    <div class="card">
+      <h2>一句話</h2>
+      <p style="font-size:16px;line-height:1.8;margin:0 0 10px">相機往上或往下傾斜時，影像裡的<b style="color:var(--green)">地平線</b>會跟著上下移動。只要找到地平線在影像中的高度，就能反推出相機的俯仰角。</p>
+      <h2 style="margin-top:16px">怎麼找地平線？</h2>
+      <div class="step"><span class="n">1</span><div>平直道路上的兩條車道線，在真實世界裡是<b>平行</b>的。</div></div>
+      <div class="step"><span class="n">2</span><div>拍成照片後，它們會在遠方<b>交會於一點</b>，這個點叫<b>滅點</b>（★）。</div></div>
+      <div class="step"><span class="n">3</span><div>滅點所在的高度就是<b style="color:var(--green)">地平線</b>。</div></div>
+      <div class="step"><span class="n">4</span><div>拿地平線和<b style="color:#888">影像光心高度 cy</b>（相機正前方在影像中的位置）比較：<br>
+        地平線比光心低 → 相機<b>往上抬</b>（pitch &gt; 0）；地平線比光心高 → 相機<b>往下俯</b>（pitch &lt; 0）。<br>
+        公式：<code>pitch = atan((地平線Y − cy) / fy)</code>，fy 是焦距（像素）。</div></div>
+      <div class="warn">只適用於<b>平坦、筆直</b>的路段。彎道、上下坡，或車輛煞車造成車身前傾時，量到的角度會包含這些干擾。所以 KITTI 要取多張影像平均。</div>
+    </div>
+    <div class="card">
+      <h2>示意圖</h2>
+      <svg viewBox="0 0 520 300" style="width:100%">
+        <rect x="0" y="0" width="520" height="300" fill="#eaf1f8" rx="8"/>
+        <rect x="0" y="120" width="520" height="180" fill="#d9d4c8"/>
+        <polygon points="120,300 400,300 268,120 252,120" fill="#bdb8ad"/>
+        <line x1="60" y1="300" x2="260" y2="120" stroke="#1f6fd1" stroke-width="4"/>
+        <line x1="460" y1="300" x2="260" y2="120" stroke="#d23c3c" stroke-width="4"/>
+        <circle cx="105" cy="259.5" r="7" fill="#1f6fd1"/><circle cx="190" cy="183" r="7" fill="#1f6fd1"/>
+        <circle cx="415" cy="259.5" r="7" fill="#d23c3c"/><circle cx="330" cy="183" r="7" fill="#d23c3c"/>
+        <line x1="0" y1="120" x2="520" y2="120" stroke="#1e9e4a" stroke-width="3"/>
+        <line x1="0" y1="150" x2="520" y2="150" stroke="#888" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="260" y="112" font-size="26" text-anchor="middle">★</text>
+        <text x="275" y="100" font-size="14" fill="#333">滅點</text>
+        <text x="8" y="114" font-size="14" fill="#1e9e4a">地平線</text>
+        <text x="8" y="166" font-size="14" fill="#666">光心高度 cy</text>
+        <text x="345" y="140" font-size="13" fill="#333">地平線在光心上方</text>
+        <text x="345" y="158" font-size="13" fill="#333">→ 相機略往下俯</text>
+        <text x="60" y="230" font-size="13" fill="#1f6fd1">左線（藍）</text>
+        <text x="400" y="230" font-size="13" fill="#d23c3c">右線（紅）</text>
+      </svg>
+      <p class="muted">每條線用 2 個控制點決定，一近一遠。工具已經<b>自動偵測</b>並畫好線，你只需要檢查線有沒有貼齊道路邊緣、車道線或護欄；沒貼齊就拖曳圓點修正。<br>
+      只要是<b>和道路方向平行</b>的直線（車道線、路緣、護欄底部、軌道）都可以用，它們都會交在同一個滅點。</p>
+      <button class="btn pri" onclick="showTab('measure')">開始檢查 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ② 量測 -->
+<section class="tab" id="tab-measure">
+  <div class="grid">
+    <div class="card list" id="list"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+        <h2 id="imgTitle" style="margin:0">—</h2>
+        <span class="muted" id="imgSrc"></span>
+      </div>
+      <div class="stage" style="margin-top:10px">
+        <canvas id="cv"></canvas>
+        <canvas id="loupe" width="170" height="170"></canvas>
+      </div>
+      <div class="legend">
+        <span><i style="border-color:var(--blue)"></i>左線</span>
+        <span><i style="border-color:var(--red)"></i>右線</span>
+        <span><i style="border-color:var(--green)"></i>量到的地平線</span>
+        <span><i style="border-color:#999;border-top-style:dashed"></i>光心高度 cy</span>
+        <span id="lgGt"><i style="border-color:var(--orange);border-top-style:dotted"></i>CARLA 真值地平線</span>
+      </div>
+      <div class="toolbar">
+        <button class="btn pri" id="bOk">✔ 確認這張</button>
+        <button class="btn" id="bReset">↺ 還原自動偵測</button>
+        <button class="btn" id="bEx">✕ 排除這張（路不直／不平）</button>
+        <button class="btn" id="bPng">⬇ 下載這張標註圖</button>
+        <button class="btn" id="bPrev">← 上一張</button>
+        <button class="btn" id="bNext">下一張 →</button>
+      </div>
+      <p class="muted">拖曳圓點來調整，拖曳時會出現放大鏡。點一下圓點後，可以用方向鍵微調 0.5 px（按住 Shift 為 5 px）。所有調整都會自動存在這台電腦的瀏覽器裡。</p>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h2>這張的結果</h2>
+        <div class="muted">相機俯仰角（往上抬為正）</div>
+        <div class="big" id="rPitch">—</div>
+        <div class="kv" style="margin-top:8px">
+          <span>地平線 Y</span><b id="rY">—</b>
+          <span>佔影像高度</span><b id="rPct">—</b>
+          <span>光心 cy／焦距 fy</span><b id="rK">—</b>
+          <span id="rGtL">CARLA 真值</span><b id="rGt">—</b>
+        </div>
+        <p class="muted" id="rSens"></p>
+      </div>
+      <div class="card">
+        <h2>直接輸入座標（px）</h2>
+        <div class="coords" id="coords"></div>
+        <p class="muted">座標原點在影像左上角，x 往右、y 往下。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 比較 -->
+<section class="tab" id="tab-compare">
+  <div class="card">
+    <h2>結論摘要</h2>
+    <div id="summary" style="font-size:15px;line-height:1.8"></div>
+  </div>
+  <div class="two">
+    <div class="card"><h2>A. 方法驗證：CARLA 估計值 vs 真值</h2><canvas class="chart" id="chA" width="900" height="420"></canvas>
+      <p class="muted">點落在對角線上，代表方法量得準。這一步確認了公式和正負號都是對的。</p></div>
+    <div class="card"><h2>B. KITTI 各張 vs CARLA 0°</h2><canvas class="chart" id="chB" width="900" height="420"></canvas>
+      <p class="muted">灰帶是 KITTI 的平均 ± 1 標準差，橘線是 CARLA 0°。兩者重疊，代表兩邊的安裝角相近。</p></div>
+  </div>
+  <div class="card">
+    <h2>逐張數值</h2>
+    <table id="tbl"></table>
+    <div class="toolbar">
+      <button class="btn pri" id="bCsv">⬇ 下載 CSV</button>
+      <button class="btn" id="bChart">⬇ 下載簡報圖（A+B 合併 PNG）</button>
+      <button class="btn" id="bJson">⬇ 備份標註（JSON）</button>
+      <label class="btn">⬆ 載入標註 JSON<input type="file" id="fJson" accept=".json" hidden></label>
+      <button class="btn" id="bClear">清除所有調整</button>
+    </div>
+  </div>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
