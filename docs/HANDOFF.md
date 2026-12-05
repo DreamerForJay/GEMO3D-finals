@@ -2,6 +2,10 @@
 
 > ⚠ 2026-12-06 已改寫 Git 歷史（作者統一為 DreamerForJay，移除 AI 共同作者標記），所有 commit 編號都已改變。文件中的舊編號請查 [COMMIT_REMAP_2026-12-06.md](COMMIT_REMAP_2026-12-06.md)。其他電腦或 AI 的舊副本請重新 clone，或執行 `git fetch && git reset --hard origin/main`（先確認本機沒有未推送的工作）。之後的 commit 一律用使用者身分，不加 Co-Authored-By。
 
+## 2026-12-06 接手補充：距離誤差換算與匯報話術
+
+新增 horizon_distance_error.py（規格書步驟 4，輸出 results/horizon_vp_tool/distance_error.csv）與 docs/HORIZON_REPORT_SCRIPT.md（情境 A／B 話術）。h=1.65 m、fy=721.54：實測平均落差 −0.13° 在 40 m 約 +2.3 m、50 m 約 +3.7 m；歷史 KITTI MAE 12.88 m，所以此落差不是主因。1° 落差在 50 m 約 −17 m。數字仍是自動偵測、未人工確認 18 張，匯報前要先確認；結論暫屬情境 B。下一步同下方 v2 的優先順序。
+
 ## 2026-12-06 v2 滅點量測網頁（目前入口）
 
 入口：results/horizon_vp_tool/index.html（離線，雙擊即可開）；說明見同目錄的 README.md。偵測與圖表用 build_horizon_vp_page.py 產生，用 validate_horizon_vp_page.cjs 驗證。
