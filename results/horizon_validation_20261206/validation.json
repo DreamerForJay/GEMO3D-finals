@@ -1,0 +1,12 @@
+{
+  "geometry_tests": 3,
+  "geometry_pass": true,
+  "headless_real_image_replay": true,
+  "png_csv_json_summary_saved": true,
+  "spreadsheet_input_change_test": "0 and 1 deg -> mean 0.5, sample SD sqrt(0.5); restored blanks",
+  "spreadsheet_formula_errors": 0,
+  "spreadsheet_visual_review": true,
+  "native_excel_gui_test": false,
+  "opencv_mouse_gui_test": false,
+  "new_manual_dataset_measurements": false
+}

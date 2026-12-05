@@ -1,0 +1,24 @@
+[
+  {
+    "image": "/home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p00/KITTIDataset_Carla/training/image_2/000000.png",
+    "calib": "/home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p00/KITTIDataset_Carla/training/calib/000000.txt",
+    "W": 1242,
+    "H": 375,
+    "fy": 721.5377,
+    "cy": 172.854,
+    "image_sha256": "9387776ec0c14b17c9d716af5ce3f068184e96fe86f95d8203dd52e15d9beba3",
+    "calib_sha256": "9c64bffb9aa005bd618459c9a6559df6e6da5836c2550c2556dfaccc4b5649ec",
+    "status": "new_control_not_original_training"
+  },
+  {
+    "image": "/home/e114/KITTI_ROOT/training/image_2/001350.png",
+    "calib": "/home/e114/KITTI_ROOT/training/calib/001350.txt",
+    "W": 1242,
+    "H": 375,
+    "fy": 721.5377,
+    "cy": 172.854,
+    "image_sha256": "76450e90fdfd2d6156647ddca541c004911cc7bcdccb88f865045b90dd70019b",
+    "calib_sha256": "5813c05a89e33e67244891c62e153e0a572692d42365b8665e38cc242c7d4918",
+    "status": "candidate_road_flatness_unverified"
+  }
+]

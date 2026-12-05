@@ -1,5 +1,14 @@
 # GEMO3D 改善計畫
 
+## 2026-12-06 郭教授假設驗證規格實作
+
+新增 tools/horizon_validation/measure.py（OpenCV四點／資料夾／逐圖標定／儲存圖與統計）、outputs/horizon_20261206/俯仰角量測模板.xlsx、results/horizon_validation_20261206/README.md（公式推導、選圖規範、A/B及不確定情境講稿）與 sensitivity.csv。3項幾何測試、真實影像無視窗重放、Excel變更輸入與公式及視覺驗證通過；未實際操控OpenCV滑鼠視窗或原生Excel。
+
+理論模型保留signed delta：Z_est=h/tan(atan(h/Z)+delta)，不是以絕對差代入校正式。50m、h=1.65m時+1°為−17.32m、−1°為+56.21m；非GEMO3D實測。A1原始訓練集身份與平坦道路證據待核實，既有新CARLA僅控制組；人工多圖量測及因果校正實驗仍未完成。角度差不能單獨證明主因或排除俯仰影響。
+
+本次在 codex/horizon-validation-20261206 獨立分支，保留原工作目錄未提交網頁修改。
+
+
 ## 2026-12-06 KITTI pitch 量測
 
 ✅ 滅點量測工具完成，CARLA 五角度驗證通過。⏳ KITTI 目前僅單張（−0.28°），多張平坦路段統計待做；不改變「同設定 KITTI 推論未完成」的狀態。

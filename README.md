@@ -1,5 +1,7 @@
 # GEMO3D 決賽補充實驗（實驗室伺服器執行用）
 
+> [郭教授假設驗證：工具、Excel與會議話術](results/horizon_validation_20261206/README.md)。
+
 > 最新（2026-12-06）：[滅點／地平線量測工具](results/horizon_vp_20261206/README.md)，比較 CARLA 與 KITTI 的相機俯仰角；入口為 `measure_horizon_vp.py`。
 
 > 雲端報告：[PPT（含中文講稿）](https://docs.google.com/presentation/d/1LZ2-JeIXGnVAZ5MSsnfCZu7U1gsGp21I/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true) · [Word](https://docs.google.com/document/d/1ILr-HF7F7AYDee70LWEFD1Dr8Cj_rjER/edit?usp=drivesdk&ouid=113553504889928293991&rtpof=true&sd=true)，2026-11-29 已驗證上傳。
