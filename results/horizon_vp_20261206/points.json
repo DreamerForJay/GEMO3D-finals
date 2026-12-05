@@ -1,0 +1,46 @@
+{
+  "CARLA": {
+    "image": "/home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p00/KITTIDataset_Carla/training/image_2/000000.png",
+    "calib": "/home/e114/KITTI_ROOT/pitch_oncoming_20261129_v1/p00/KITTIDataset_Carla/training/calib/000000.txt",
+    "points": [
+      [
+        0,
+        359
+      ],
+      [
+        514,
+        202
+      ],
+      [
+        657,
+        200
+      ],
+      [
+        964,
+        373
+      ]
+    ]
+  },
+  "KITTI": {
+    "image": "/home/e114/KITTI_ROOT/training/image_2/001350.png",
+    "calib": "/home/e114/KITTI_ROOT/training/calib/001350.txt",
+    "points": [
+      [
+        0,
+        359
+      ],
+      [
+        440,
+        224
+      ],
+      [
+        719,
+        209
+      ],
+      [
+        1138,
+        374
+      ]
+    ]
+  }
+}
