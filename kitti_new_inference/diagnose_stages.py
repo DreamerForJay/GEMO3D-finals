@@ -6,7 +6,7 @@ import csv, os, sys
 import numpy as np
 
 OUT, K = sys.argv[1], os.path.expanduser(sys.argv[2])
-rows = list(csv.DictReader(open(os.path.join(OUT, 'pred_meta.csv'), encoding='utf-8')))
+rows = list(csv.DictReader(open(os.path.join(OUT, 'pred_meta.csv'), encoding='utf-8-sig')))
 
 def iou(a, b):
     ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))

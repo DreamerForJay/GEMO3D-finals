@@ -1,0 +1,12 @@
+預測 19319 GT Car 14277 以 2D IoU>=0.5 配上 11915
+針孔 z_est               中位數 z/GT = 0.944   中位 |dz| = 1.62 m
+補償後 z_pre_fb           中位數 z/GT = 1.534   中位 |dz| = 11.02 m
+最佳化後 z_final           中位數 z/GT = 1.534   中位 |dz| = 11.02 m
+補償量 comp（m，z=z_est−comp）  初始中位 -1.58  最終中位 -1.58
+框高 / 依 GT 車高與深度預期的框高 = 1.071（接近1表示框高與固定車高假設一致；偏離表示 H 或框有系統偏差）
+依 GT 深度分箱（z_final/GT 中位數；z_est/GT 中位數）：
+   0-10 m  n= 1943  z_final/GT=1.565  z_est/GT=0.980
+  10-20 m  n= 3108  z_final/GT=1.426  z_est/GT=0.921
+  20-30 m  n= 2637  z_final/GT=1.566  z_est/GT=0.952
+  30-40 m  n= 2004  z_final/GT=1.609  z_est/GT=0.957
+  40-80 m  n= 2221  z_final/GT=1.588  z_est/GT=0.948

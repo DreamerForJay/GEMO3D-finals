@@ -1,0 +1,2 @@
+AP3D (R40)  Easy 0.01  Moderate 0.01  Hard 0.01
+APBEV (R40)  Easy 0.02  Moderate 0.01  Hard 0.01

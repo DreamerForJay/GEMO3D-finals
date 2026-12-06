@@ -1,0 +1,110 @@
+Starting evaluation...
+Results list: lists/val.txt
+Getting valid images... 
+File loaded
+Loading detections... 
+-----------
+GT STATS
+-----------
+car : 14385
+pedestrian : 2280
+cyclist : 893
+van : 1617
+truck : 606
+person_sitting : 166
+tram : 287
+-----------
+DET STATS
+-----------
+car : 19319
+pedestrian : 0
+cyclist : 0
+van : 0
+truck : 0
+person_sitting : 0
+tram : 0
+  done.
+car: Starting 2D evaluation (Easy/Moderate/Hard)...
+Getting detection scores to compute thresholds
+Raw Stats: 2752 TP; 55 FN
+Evaluating on 2906 valid ground-truth instances and 9262 valid detections
+Computing statistics
+Stats computed 
+Getting detection scores to compute thresholds
+Raw Stats: 6569 TP; 1154 FN
+Evaluating on 7874 valid ground-truth instances and 14061 valid detections
+Computing statistics
+Stats computed 
+Getting detection scores to compute thresholds
+Raw Stats: 7362 TP; 3443 FN
+Evaluating on 10960 valid ground-truth instances and 14061 valid detections
+Computing statistics
+Stats computed 
+Saving results/kitti_new_20261206_1059/plot/car_detection.txt
+-----------
+car_detection AP (%): 83.82 / 74.27 / 59.29
+-----------
+PDFCROP 1.40, 2020/06/06 - Copyright (c) 2002-2020 by Heiko Oberdiek, Oberdiek Package Support Group.
+==> 1 page written on `car_detection.pdf'.
+Saving results/kitti_new_20261206_1059/plot/car_orientation.txt
+-----------
+car_orientation AOS (%): 83.67 / 73.91 / 58.60
+-----------
+PDFCROP 1.40, 2020/06/06 - Copyright (c) 2002-2020 by Heiko Oberdiek, Oberdiek Package Support Group.
+==> 1 page written on `car_orientation.pdf'.
+PDFCROP 1.40, 2020/06/06 - Copyright (c) 2002-2020 by Heiko Oberdiek, Oberdiek Package Support Group.
+==> 1 page written on `car_mppe.pdf'.
+Saving results/kitti_new_20261206_1059/plot/car_mppe.txt
+Found no pedestrian detections
+Found no cyclist detections
+Found no van detections
+Found no truck detections
+Found no person_sitting detections
+Found no tram detections
+car: Starting bird's eye view evaluation (Easy/Moderate/Hard)...
+Getting detection scores to compute thresholds
+Raw Stats: 33 TP; 2872 FN
+Evaluating on 2906 valid ground-truth instances and 9262 valid detections
+Computing statistics
+Stats computed 
+Getting detection scores to compute thresholds
+Raw Stats: 56 TP; 7818 FN
+Evaluating on 7874 valid ground-truth instances and 14061 valid detections
+Computing statistics
+Stats computed 
+Getting detection scores to compute thresholds
+Raw Stats: 71 TP; 10889 FN
+Evaluating on 10960 valid ground-truth instances and 14061 valid detections
+Computing statistics
+Stats computed 
+Saving results/kitti_new_20261206_1059/plot/car_detection_ground.txt
+-----------
+car_detection_ground AP (%): 0.02 / 0.01 / 0.01
+-----------
+PDFCROP 1.40, 2020/06/06 - Copyright (c) 2002-2020 by Heiko Oberdiek, Oberdiek Package Support Group.
+==> 1 page written on `car_detection_ground.pdf'.
+  done.
+car: Starting 3D evaluation (Easy/Moderate/Hard)...
+Getting detection scores to compute thresholds
+Raw Stats: 16 TP; 2890 FN
+Evaluating on 2906 valid ground-truth instances and 9262 valid detections
+Computing statistics
+Stats computed 
+Getting detection scores to compute thresholds
+Raw Stats: 28 TP; 7846 FN
+Evaluating on 7874 valid ground-truth instances and 14061 valid detections
+Computing statistics
+Stats computed 
+Getting detection scores to compute thresholds
+Raw Stats: 34 TP; 10926 FN
+Evaluating on 10960 valid ground-truth instances and 14061 valid detections
+Computing statistics
+Stats computed 
+Saving results/kitti_new_20261206_1059/plot/car_detection_3d.txt
+-----------
+car_detection_3d AP (%): 0.01 / 0.01 / 0.01
+-----------
+PDFCROP 1.40, 2020/06/06 - Copyright (c) 2002-2020 by Heiko Oberdiek, Oberdiek Package Support Group.
+==> 1 page written on `car_detection_3d.pdf'.
+  done.
+Evaluation finished successfully
