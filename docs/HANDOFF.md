@@ -4,6 +4,10 @@
 
 新增 results/horizon_review_20261206/：原圖重新偵測／逐張P2計算、完整CSV/JSON及18張疊線聯絡表、使用導覽。CARLA最大角度誤差0.108725°；KITTI13張−0.021762±0.275402°，對CARLA0估計差−0.130487°。仍為自動未審核統計；000792右線疑似陰影、004129需放大確認，未宣布安裝角因果結論。瀏覽器file://安全政策阻擋代操作，已提供本機入口和實際影像；未完成UI操作驗證。
 
+## 2026-12-06 論文風格圖與可貼表格
+
+新增 build_horizon_figures.py，輸出 results/horizon_vp_tool/figures_paper/：fig1（CARLA 0° 與 KITTI 地平線 v_h，含 cy 紫線、±1.4 px 量測雜訊帶、右軸為對應俯仰角）、fig2（CARLA 設定角 vs 估計角與逐角度誤差）、table_horizon.png/.csv/.md（附欄位說明）。圖軸與單位已標示。資料仍是自動偵測，人工確認後用 `--csv 確認後的CSV --exclude 影像編號` 重出。尚未簡化互動網頁，尚未把圖放進簡報。
+
 > ⚠ 2026-12-06 已改寫 Git 歷史（作者統一為 DreamerForJay，移除 AI 共同作者標記），所有 commit 編號都已改變。文件中的舊編號請查 [COMMIT_REMAP_2026-12-06.md](COMMIT_REMAP_2026-12-06.md)。其他電腦或 AI 的舊副本請重新 clone，或執行 `git fetch && git reset --hard origin/main`（先確認本機沒有未推送的工作）。之後的 commit 一律用使用者身分，不加 Co-Authored-By。
 
 ## 2026-12-06 接手補充：距離誤差換算與匯報話術
