@@ -1,5 +1,15 @@
 # AI 協作交接
 
+## 2026-12-06 1206 報告改版：依郭老師建議比較學姊 CARLA 與 KITTI 地平線
+
+依使用者要求與會議紀錄（郭老師：比較學姊 CARLA 影像與 KITTI 平坦路面的地平線高度；差很多→俯仰角是誤差來源，差不多→轉查其他來源），重寫 results/horizon_report_20261206/。
+- 新增 senior_carla_horizon.csv：用 build_horizon_vp_page.py 的 Hough 自動偵測量學姊四組 CARLA 訓練資料全部 776 張（sed/Charger 179、sed_lincoln 199、suv 199、com 199；meta 外參無俯仰＝0°，calib 與 KITTI 相同）。全部 v = 172.36 ± 0.71 px、θ = −0.039 ± 0.057°。
+- KITTI 13 張（auto_measurements.csv）：v = 172.58 ± 3.47 px、θ = −0.022 ± 0.275°。KITTI − 學姊 CARLA = +0.22 px、+0.018°。依老師標準屬「差不多」：初始俯仰角不是 GEMO3D 在 KITTI 誤差（歷史 5–40 m MAE 12.88 m）的主因；KITTI 張間 ±0.28° 屬動態俯仰，可接俊祥 LES。
+- CARLA −10～+10° 五張只用來驗證量法（最大誤差 0.109°），不是比較對象。
+- make_horizon_report_figures.py 重畫 7 張圖（概念、量法、驗證、影像對照、地平線比較、KITTI 每張角度、距離誤差）；舊 fig_carla_vs_kitti.png 刪除。build_report.cjs 改為 13 頁（名詞頁說明 v 是像素位置不是距離、H=375、v/H；比較對象頁；KITTI 每張標角度；逐張表含與學姊差），講稿.md 同步產生。
+- 限制：全部為自動偵測，KITTI 尚未逐張人工確認；KITTI 只有 13 張、同一組 calib。PPT 經 LibreOffice 轉圖檢查與 validate.py 通過，未在 PowerPoint 實機開啟。
+- 重建：`python make_horizon_report_figures.py`（mono3d 環境），再 `NODE_PATH=<pptxgenjs node_modules> node results/horizon_report_20261206/build_report.cjs`。
+
 ## 2026-12-06 1206 會議 PPT 與講稿
 
 新增 results/horizon_report_20261206/：GEMO3D_1206_地平線報告.pptx（11 頁，每頁備忘稿即講稿）、講稿.md、兩張報告用圖（make_horizon_report_figures.py 產生）。版型參考使用者雲端 EXPPT 資料夾的實驗室進度報告：白底、置中標題、條列、深藍表頭表格、新細明體。長條圖與表格為 PPT 原生物件。重建：`NODE_PATH=<pptxgenjs node_modules> node results/horizon_report_20261206/build_report.cjs`，數字從 auto_measurements.csv、distance_error.csv 讀取；人工確認後更新 CSV 再重建即可。網頁 results/horizon_vp_tool/ 依使用者要求還原為簡化前版本（1e6e694）；簡化版仍在 e5e6a21、c04ed2d 歷史中。PPT 已用 LibreOffice 轉圖檢查版面，未在 PowerPoint 實機開啟；未上傳雲端。
