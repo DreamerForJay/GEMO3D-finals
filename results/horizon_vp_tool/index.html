@@ -171,6 +171,10 @@ details.card summary{cursor:pointer;font-weight:600;font-size:15px}
 
   <div class="card">
     <h2>怎麼判斷？</h2>
+    <p style="font-size:15px;line-height:1.8;margin:0 0 8px">KITTI 沒有「正確答案」可以對照，所以不是比數字，而是<b>用眼睛看線有沒有壓在道路的邊線上</b>。最快的檢查法：<b>★ 有沒有落在遠方「路的盡頭」</b>（道路縮成一點、消失的地方）。★ 跑到天空、樹上或路旁，就代表有一條線畫偏了。</p>
+    <details open style="margin-bottom:12px"><summary style="cursor:pointer;color:var(--blue)">看實際例子（對／偏了／要放大看）</summary>
+      <img src="figures/review_examples.png" alt="判斷範例" style="width:100%;max-width:1000px;display:block;margin-top:8px;border:1px solid var(--line);border-radius:8px">
+    </details>
     <div class="ex3">
       <div><b style="color:#17733a">✔ 對</b><ul><li>藍線壓在道路左邊的白線、路緣或護欄底部上</li><li>紅線壓在道路右邊的線上</li><li>差個 1～2 像素沒關係</li></ul></div>
       <div><b style="color:#a05e00">✏ 偏了</b><ul><li>線貼到陰影、車子、建築或路旁的桿子</li><li>線的方向明顯和路不平行</li><li>兩條線貼到同一邊</li></ul></div>
