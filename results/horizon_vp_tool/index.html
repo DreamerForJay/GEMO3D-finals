@@ -52,27 +52,6 @@ th:first-child,td:first-child{text-align:left}
 .warn{background:#fff7e6;border:1px solid #f3d19c;border-radius:8px;padding:8px 12px;font-size:13px;color:#7a4b00;margin-top:8px}
 canvas.chart{width:100%;background:#fff;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:1100px){.two{grid-template-columns:1fr}}
-.review{max-width:1300px;margin:0 auto}
-.prog{display:flex;align-items:center;gap:12px;font-size:15px;flex-wrap:wrap}
-.prog .bar{flex:1;min-width:160px;height:10px;background:#e9edf3;border-radius:6px;overflow:hidden}
-.prog .bar i{display:block;height:100%;background:var(--green);width:0;transition:width .2s}
-.q{font-size:17px;line-height:1.7;background:#f0f6ff;border:1px solid #cfe0f7;border-radius:8px;padding:10px 14px;margin:12px 0}
-.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 6px}
-@media (max-width:800px){.answers{grid-template-columns:1fr}}
-.ans{border:2px solid;border-radius:10px;padding:14px 10px;font-size:18px;font-weight:600;cursor:pointer;background:#fff;line-height:1.4;font-family:inherit}
-.ans small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
-.ans.ok{border-color:var(--green);color:#17733a}.ans.ok:hover{background:#e9f8ee}
-.ans.fix{border-color:var(--orange);color:#a05e00}.ans.fix:hover{background:#fff4e3}
-.ans.bad{border-color:var(--red);color:#a33}.ans.bad:hover{background:#fdecec}
-.editbar{background:#fff7e6;border:1px solid #f3d19c;border-radius:8px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;margin-top:10px}
-.navrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;gap:8px;flex-wrap:wrap}
-.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
-.strip h3{grid-column:1/-1}
-.donebox{background:#dff5e6;border:1px solid #9fd8b2;border-radius:8px;padding:12px 14px;font-size:16px;margin-top:12px}
-.ex3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:14px;line-height:1.7}
-@media (max-width:900px){.ex3{grid-template-columns:1fr}}
-.ex3 ul{margin:4px 0 0;padding-left:20px}
-details.card summary{cursor:pointer;font-weight:600;font-size:15px}
 </style>
 </head>
 <body>
@@ -132,62 +111,37 @@ details.card summary{cursor:pointer;font-weight:600;font-size:15px}
 
 <!-- ② 量測 -->
 <section class="tab" id="tab-measure">
- <div class="review">
-  <div class="card">
-    <div class="prog"><b id="progTxt">—</b><div class="bar"><i id="progBar"></i></div></div>
-    <div class="q">只要判斷一件事：<b style="color:var(--blue)">藍線</b>和<b style="color:var(--red)">紅線</b>有沒有<b>貼著道路左右兩邊的線</b>（車道線、路緣或護欄）？<br>
-      <span class="muted">地平線高度是兩條線的交點（★）自動算出來的，你不用判斷它。</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
-      <h2 id="imgTitle" style="margin:0">—</h2>
-      <span class="muted">目前狀態：<b id="curStatus">—</b></span>
+  <div class="grid">
+    <div class="card list" id="list"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+        <h2 id="imgTitle" style="margin:0">—</h2>
+        <span class="muted" id="imgSrc"></span>
+      </div>
+      <div class="stage" style="margin-top:10px">
+        <canvas id="cv"></canvas>
+        <canvas id="loupe" width="170" height="170"></canvas>
+      </div>
+      <div class="legend">
+        <span><i style="border-color:var(--blue)"></i>左線</span>
+        <span><i style="border-color:var(--red)"></i>右線</span>
+        <span><i style="border-color:var(--green)"></i>量到的地平線</span>
+        <span><i style="border-color:#b620e0;border-top-style:dashed"></i>光心高度 cy</span>
+        <span id="lgGt"><i style="border-color:var(--orange);border-top-style:dotted"></i>CARLA 真值地平線</span>
+      </div>
+      <div class="toolbar">
+        <button class="btn pri" id="bOk">✔ 確認這張</button>
+        <button class="btn" id="bReset">↺ 還原自動偵測</button>
+        <button class="btn" id="bEx">✕ 排除這張（路不直／不平）</button>
+        <button class="btn" id="bPng">⬇ 下載這張標註圖</button>
+        <button class="btn" id="bPrev">← 上一張</button>
+        <button class="btn" id="bNext">下一張 →</button>
+      </div>
+      <p class="muted">拖曳圓點來調整，拖曳時會出現放大鏡。點一下圓點後，可以用方向鍵微調 0.5 px（按住 Shift 為 5 px）。所有調整都會自動存在這台電腦的瀏覽器裡。</p>
     </div>
-    <div class="stage" style="margin-top:10px">
-      <canvas id="cv"></canvas>
-      <canvas id="loupe" width="170" height="170"></canvas>
-    </div>
-    <div class="legend">
-      <span><i style="border-color:var(--blue)"></i>左線</span>
-      <span><i style="border-color:var(--red)"></i>右線</span>
-      <span>★ 兩線交點（滅點）</span>
-      <label><input type="checkbox" id="showH"> 也顯示地平線（綠）與光心高度 cy（紫）</label>
-    </div>
-    <div class="answers">
-      <button class="ans ok" id="bOk">✔ 對，有貼齊<small>直接下一張（按 1）</small></button>
-      <button class="ans fix" id="bEdit">✏ 偏了，我來修正<small>拖曳圓點讓線貼齊（按 2）</small></button>
-      <button class="ans bad" id="bEx">✕ 這張不能用<small>彎道／坡道／看不到線（按 3）</small></button>
-    </div>
-    <div class="editbar" id="editBar" hidden>
-      <span>✏ <b>修正中</b>：把圓點拖到道路邊線上，線會跟著動；拖曳時會出現放大鏡。點一下圓點後也可以用方向鍵微調。</span>
-      <button class="btn pri" id="bDone">調好了，確認這張</button>
-      <button class="btn" id="bReset">↺ 還原自動偵測</button>
-    </div>
-    <div class="navrow">
-      <button class="btn" id="bPrev">← 上一張</button>
-      <span class="muted">所有選擇都會自動存在這台電腦的瀏覽器裡</span>
-      <button class="btn" id="bNext">跳過，下一張 →</button>
-    </div>
-    <div class="donebox" id="doneBox" hidden>🎉 18 張都看完了！請到 <a href="#" onclick="showTab('compare');return false">③ 比較結果與匯出</a> 按「⬇ 備份標註（JSON）」，把檔案給我。</div>
-  </div>
-
-  <div class="card">
-    <h2>怎麼判斷？</h2>
-    <p style="font-size:15px;line-height:1.8;margin:0 0 8px">KITTI 沒有「正確答案」可以對照，所以不是比數字，而是<b>用眼睛看線有沒有壓在道路的邊線上</b>。最快的檢查法：<b>★ 有沒有落在遠方「路的盡頭」</b>（道路縮成一點、消失的地方）。★ 跑到天空、樹上或路旁，就代表有一條線畫偏了。</p>
-    <details open style="margin-bottom:12px"><summary style="cursor:pointer;color:var(--blue)">看實際例子（對／偏了／要放大看）</summary>
-      <img src="figures/review_examples.png" alt="判斷範例" style="width:100%;max-width:1000px;display:block;margin-top:8px;border:1px solid var(--line);border-radius:8px">
-    </details>
-    <div class="ex3">
-      <div><b style="color:#17733a">✔ 對</b><ul><li>藍線壓在道路左邊的白線、路緣或護欄底部上</li><li>紅線壓在道路右邊的線上</li><li>差個 1～2 像素沒關係</li></ul></div>
-      <div><b style="color:#a05e00">✏ 偏了</b><ul><li>線貼到陰影、車子、建築或路旁的桿子</li><li>線的方向明顯和路不平行</li><li>兩條線貼到同一邊</li></ul></div>
-      <div><b style="color:#a33">✕ 不能用</b><ul><li>路是彎的</li><li>明顯上坡或下坡</li><li>前方被車擋住，看不到任何道路邊線</li></ul></div>
-    </div>
-  </div>
-
-  <div class="card"><h2 style="font-size:15px">全部影像（點一下跳過去）</h2><div class="strip" id="list"></div></div>
-
-  <details class="card">
-    <summary>進階：這張的數值、直接輸入座標、下載標註圖</summary>
-    <div class="two" style="margin-top:12px">
-      <div>
+    <div class="side">
+      <div class="card">
+        <h2>這張的結果</h2>
         <div class="muted">相機俯仰角（往上抬為正）</div>
         <div class="big" id="rPitch">—</div>
         <div class="kv" style="margin-top:8px">
@@ -197,17 +151,14 @@ details.card summary{cursor:pointer;font-weight:600;font-size:15px}
           <span id="rGtL">CARLA 真值</span><b id="rGt">—</b>
         </div>
         <p class="muted" id="rSens"></p>
-        <p class="muted" id="imgSrc"></p>
-        <button class="btn" id="bPng">⬇ 下載這張標註圖</button>
       </div>
-      <div>
-        <h2 style="font-size:15px">直接輸入座標（px）</h2>
+      <div class="card">
+        <h2>直接輸入座標（px）</h2>
         <div class="coords" id="coords"></div>
         <p class="muted">座標原點在影像左上角，x 往右、y 往下。</p>
       </div>
     </div>
-  </details>
- </div>
+  </div>
 </section>
 
 <!-- ③ 比較 -->

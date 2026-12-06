@@ -1,5 +1,9 @@
 # AI 協作交接
 
+## 2026-12-06 1206 會議 PPT 與講稿
+
+新增 results/horizon_report_20261206/：GEMO3D_1206_地平線報告.pptx（11 頁，每頁備忘稿即講稿）、講稿.md、兩張報告用圖（make_horizon_report_figures.py 產生）。版型參考使用者雲端 EXPPT 資料夾的實驗室進度報告：白底、置中標題、條列、深藍表頭表格、新細明體。長條圖與表格為 PPT 原生物件。重建：`NODE_PATH=<pptxgenjs node_modules> node results/horizon_report_20261206/build_report.cjs`，數字從 auto_measurements.csv、distance_error.csv 讀取；人工確認後更新 CSV 再重建即可。網頁 results/horizon_vp_tool/ 依使用者要求還原為簡化前版本（1e6e694）；簡化版仍在 e5e6a21、c04ed2d 歷史中。PPT 已用 LibreOffice 轉圖檢查版面，未在 PowerPoint 實機開啟；未上傳雲端。
+
 ## 2026-12-06 互動工具展示與18張影像重算
 
 新增 results/horizon_review_20261206/：原圖重新偵測／逐張P2計算、完整CSV/JSON及18張疊線聯絡表、使用導覽。CARLA最大角度誤差0.108725°；KITTI13張−0.021762±0.275402°，對CARLA0估計差−0.130487°。仍為自動未審核統計；000792右線疑似陰影、004129需放大確認，未宣布安裝角因果結論。瀏覽器file://安全政策阻擋代操作，已提供本機入口和實際影像；未完成UI操作驗證。
