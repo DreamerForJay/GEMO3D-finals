@@ -124,7 +124,7 @@ def main():
           [[float(x) for x in s0['right'].split()[:2]], [float(x) for x in s0['right'].split()[2:]]]]
     fig, axs = plt.subplots(2, 1, figsize=(13, 8.2))
     draw(axs[0], simg, sl, float(s0['cy']))
-    axs[0].set_title(f'學姊 CARLA 訓練影像（Sedan 組 000000，相機設定 0°）　量到 {float(s0["pitch_up_est_deg"]):+.2f}°', fontsize=15, loc='left')
+    axs[0].set_title(f'學姊 CARLA 訓練影像（目標車 Dodge Charger，000000，相機 0°）　量到 {float(s0["pitch_up_est_deg"]):+.2f}°', fontsize=15, loc='left')
     k0 = auto['KITTI_005727']
     draw(axs[1], img, e['auto_lines'], e['cy'])
     axs[1].set_title(f'KITTI 真實道路（005727，相機角度未知）　量到 {float(k0["pitch_up_est_deg"]):+.2f}°', fontsize=15, loc='left')
@@ -132,7 +132,7 @@ def main():
     save(fig, 'fig_senior_vs_kitti.png'); plt.close(fig)
 
     # 5 地平線高度比較：學姊四組 vs KITTI
-    groups = [('sed', 'Sedan\n(Charger)'), ('sed_lincoln', 'Sedan\n(Lincoln MKZ)'), ('suv', 'SUV\n(Audi e-tron)'), ('com', 'Mini Cooper')]
+    groups = [('sed', 'Sedan\nDodge Charger'), ('sed_lincoln', 'Sedan\nLincoln MKZ'), ('suv', 'SUV\nAudi e-tron'), ('com', '小型車\nMini Cooper')]
     fig, ax = plt.subplots(figsize=(10, 5.6))
     rng = np.random.default_rng(0)
     xs, labels = [], []
@@ -140,9 +140,9 @@ def main():
         ys = np.array([float(r['horizon_y_px']) for r in senior if r['set'] == k])
         ax.scatter(i + rng.uniform(-0.18, 0.18, len(ys)), ys, s=8, color=ORANGE, alpha=0.25, lw=0)
         ax.errorbar(i, ys.mean(), yerr=ys.std(ddof=1), fmt='o', color=ORANGE, ms=10, capsize=6, lw=2,
-                    label='學姊 CARLA（相機 0°）' if i == 0 else None)
+                    label='學姊 CARLA 四組（相機都是 0°）' if i == 0 else None)
         ax.annotate(f'{ys.mean():.1f}', (i, ys.mean()), xytext=(14, -4), textcoords='offset points', fontsize=12)
-        labels.append(f'學姊 CARLA\n{lab}\nn={len(ys)}')
+        labels.append(f'目標車\n{lab}\nn={len(ys)}')
     ky = np.array([float(r['horizon_y_px']) for r in kitti]); i = len(groups)
     ax.scatter(i + rng.uniform(-0.18, 0.18, len(ky)), ky, s=30, color=BLUE, alpha=0.5, lw=0)
     ax.errorbar(i, ky.mean(), yerr=ky.std(ddof=1), fmt='s', color=BLUE, ms=10, capsize=6, lw=2, label='KITTI 實景（角度未知）')

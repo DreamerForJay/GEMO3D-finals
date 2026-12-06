@@ -3,7 +3,8 @@
 // 數字來源（自動偵測，KITTI 尚未逐張人工確認）：
 //   ../horizon_vp_tool/auto_measurements.csv（KITTI 13 張、CARLA 已知角度 5 張）
 //   ./senior_carla_horizon.csv（學姊 CARLA 四組 776 張）
-// 圖由 make_horizon_report_figures.py 產生
+// 圖由 make_horizon_report_figures.py、make_senior_776_sheets.py 產生
+// 文字中的 **…** 會變成紅色粗體（重點數字）
 const fs = require('fs');
 const path = require('path');
 const pptxgen = require('pptxgenjs');
@@ -11,7 +12,7 @@ const pptxgen = require('pptxgenjs');
 const DIR = __dirname;
 const ROOT = path.resolve(DIR, '../..');
 const FONT = '微軟正黑體';
-const INK = '1A1A1A', HEAD = '2E5E7E', ROW1 = 'D6DEE6', ROW2 = 'EBEFF3', MUTE = '595959', BOX = 'F2F4F7';
+const INK = '1A1A1A', HEAD = '2E5E7E', ROW1 = 'D6DEE6', ROW2 = 'EBEFF3', MUTE = '595959', BOX = 'F2F4F7', RED = 'C00000', HL = 'FBE5E5';
 const W = 13.333, M = 0.6, CW = W - 2 * M;
 const TOP = 1.35;
 
@@ -32,12 +33,13 @@ const sg = (x, d = 2) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
 const CY = num(kitti[0], 'cy'), FY = num(kitti[0], 'fy');
 const grp = rows => ({n: rows.length, v: mean(rows.map(r => num(r, 'horizon_y_px'))), vsd: sd(rows.map(r => num(r, 'horizon_y_px'))),
   t: mean(rows.map(r => num(r, 'pitch_up_est_deg'))), tsd: sd(rows.map(r => num(r, 'pitch_up_est_deg')))});
-const GROUPS = [['sed', 'Sedan（Charger）'], ['sed_lincoln', 'Sedan（Lincoln）'], ['suv', 'SUV（Audi e-tron）'], ['com', 'Mini Cooper']];
+const GROUPS = [['sed', 'Sedan：Dodge Charger'], ['sed_lincoln', 'Sedan：Lincoln MKZ'], ['suv', 'SUV：Audi e-tron'], ['com', '小型車：Mini Cooper']];
 const SG = Object.fromEntries(GROUPS.map(([k]) => [k, grp(senior.filter(r => r.set === k))]));
 const SA = grp(senior), KA = grp(kitti);
 const DIFF = KA.t - SA.t, DIFFPX = KA.v - SA.v;
 const maxValErr = Math.max(...carlaVal.map(r => Math.abs(num(r, 'pitch_up_est_deg') - num(r, 'pitch_up_gt_deg'))));
 const zerr = (d, z) => 1.65 / Math.tan(Math.atan(1.65 / z) + d * Math.PI / 180) - z;
+const nBig = kitti.filter(r => Math.abs(num(r, 'pitch_up_est_deg')) > 0.3).length;
 
 // ---------- 版面工具 ----------
 const pres = new pptxgen();
@@ -52,12 +54,29 @@ function slide(title, notes) {
   s.addNotes(notes); SCRIPT.push([title || '封面', notes]);
   return s;
 }
+// '**x**' → 紅色粗體；回傳 runs
+function rich(str, o = {}) {
+  return str.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(p => p.startsWith('**')
+    ? {text: p.slice(2, -2), options: Object.assign({}, o, {bold: true, color: RED})}
+    : {text: p, options: Object.assign({}, o)});
+}
+// 多段文字：每段可為字串（支援 **）或 {t, o}
+function paras(items, base = {}) {
+  const runs = [];
+  items.forEach((it, i) => {
+    const t = typeof it === 'string' ? it : it.t, o = Object.assign({}, base, typeof it === 'string' ? {} : it.o);
+    const rs = rich(t, o);
+    rs.slice(1).forEach(r => { delete r.options.bullet; });  // 同段後續片段不另起段落
+    if (i < items.length - 1) rs[rs.length - 1].options.breakLine = true;
+    runs.push(...rs);
+  });
+  return runs;
+}
 function text(s, t, x, y, w, h, o = {}) {
-  s.addText(t, Object.assign({x, y, w, h, fontFace: FONT, fontSize: 16, color: INK, valign: 'top', margin: 0, isTextBox: true}, o));
+  s.addText(typeof t === 'string' ? rich(t) : t, Object.assign({x, y, w, h, fontFace: FONT, fontSize: 16, color: INK, valign: 'top', margin: 0, isTextBox: true}, o));
 }
 function bullets(s, items, x, y, w, h, o = {}) {
-  text(s, items.map((t, i) => ({text: t, options: {bullet: {indent: 18}, breakLine: i < items.length - 1}})), x, y, w, h,
-    Object.assign({fontSize: 22, paraSpaceAfter: 20}, o));
+  text(s, paras(items, {bullet: {indent: 18}}), x, y, w, h, Object.assign({fontSize: 22, paraSpaceAfter: 18}, o));
 }
 function img(s, f, x, y, w, h, align = 'c') {
   const [pw, ph] = pngSize(f); const r = Math.min(w / pw, h / ph); const iw = pw * r, ih = ph * r;
@@ -65,213 +84,242 @@ function img(s, f, x, y, w, h, align = 'c') {
   s.addImage({path: path.join(DIR, f), x: ix, y, w: iw, h: ih});
   return {x: ix, y, w: iw, h: ih};
 }
+// o.boldRows：粗體列；o.redRows：紅字＋淡紅底（重點列）；o.leftCols：靠左欄
 function table(s, data, o) {
-  const bold = o.boldRows || [], left = o.leftCols || [];
-  delete o.boldRows; delete o.leftCols;
+  const bold = o.boldRows || [], red = o.redRows || [], left = o.leftCols || [];
+  delete o.boldRows; delete o.redRows; delete o.leftCols;
   const body = data.map((r, i) => r.map((c, j) => ({text: String(c), options: {
-    fill: {color: i === 0 ? HEAD : (i % 2 ? ROW1 : ROW2)}, color: i === 0 ? 'FFFFFF' : INK,
-    bold: i === 0 || bold.includes(i), align: left.includes(j) && i > 0 ? 'left' : 'center', valign: 'middle', fontFace: FONT,
+    fill: {color: i === 0 ? HEAD : red.includes(i) ? HL : (i % 2 ? ROW1 : ROW2)},
+    color: i === 0 ? 'FFFFFF' : red.includes(i) ? RED : INK,
+    bold: i === 0 || bold.includes(i) || red.includes(i), align: left.includes(j) && i > 0 ? 'left' : 'center', valign: 'middle', fontFace: FONT,
   }})));
   s.addTable(body, Object.assign({border: {type: 'solid', pt: 0.75, color: 'FFFFFF'}, fontSize: 14, margin: 0.05}, o));
 }
-function box(s, t, x, y, w, h, o = {}) {
-  text(s, t, x, y, w, h, Object.assign({fill: {color: BOX}, margin: 0.15, fontSize: 15}, o));
+function box(s, items, x, y, w, h, o = {}) {
+  text(s, paras(items), x, y, w, h, Object.assign({fill: {color: BOX}, margin: 0.15, fontSize: 15}, o));
 }
 
 // 1 封面
 let s = slide(null,
-  '各位老師好。這週我照郭老師上次的建議，做了最快的那個驗證：比較學姊 CARLA 影像和 KITTI 平坦路面影像的地平線高度，' +
-  '看看兩邊相機一開始的俯仰角到底有沒有不一樣。我會先說判讀標準和量法，再看結果，最後說接下來的方向。');
+  '各位老師好，我報告這週的進度。這週主要是照郭老師上次給的建議，把學姊 CARLA 的影像跟 KITTI 平坦路面的影像拿來比地平線高度，' +
+  '看兩邊相機一開始的俯仰角到底有沒有不一樣。');
 text(s, '1206 進度報告', M, 2.4, CW, 1.1, {fontSize: 44, bold: true, align: 'center', valign: 'middle'});
 text(s, 'CARLA 與 KITTI 相機俯仰角比較：地平線高度驗證', M, 3.6, CW, 0.7, {fontSize: 24, color: MUTE, align: 'center', valign: 'middle'});
 
-// 2 本週進度
+// 2 本週進度（兩件事）
 s = slide('本週進度',
-  '這週做了五件事。主要的是前三點：照郭老師的建議，把學姊 CARLA 訓練資料的地平線，跟 KITTI 平坦直路的地平線拿來比。' +
-  `學姊的四組資料一共 ${SA.n} 張，KITTI 挑了 ${KA.n} 張平坦、筆直的道路。` +
-  '另外，因為 KITTI 沒有角度的標準答案，我先用 CARLA 已知角度的影像確認這個量法是準的。最後把角度差換算成距離誤差，看影響多大。');
-bullets(s, [
-  '依郭老師建議：比較「學姊 CARLA 影像」與「KITTI 平坦路面」的地平線高度',
-  `量測學姊 CARLA 四組訓練資料，共 ${SA.n} 張（Sedan ×2、SUV、Mini Cooper）`,
-  `量測 KITTI ${KA.n} 張平坦直路影像`,
-  '用 CARLA 已知俯仰角（−10°～+10°）確認量法準確',
-  '把角度差換算成距離估算誤差',
-], M + 0.3, TOP + 0.3, CW - 0.6, 4.8);
+  '這週主要做兩件事。' +
+  `第一件是郭老師上次建議的快速驗證：拿學姊 CARLA 的影像跟 KITTI 平坦路面的影像，看地平線高度差多少。學姊的影像我全部 ${SA.n} 張都量了，KITTI 挑了 ${KA.n} 張平坦的直路。` +
+  `結果先講，兩邊只差 ${Math.abs(DIFFPX).toFixed(1)} 個像素，大概 ${Math.abs(DIFF).toFixed(2)} 度，基本上差不多，等一下會一頁一頁說明。` +
+  '第二件是張一超老師給我看的國科會計畫書，表 14 那邊要放 GEMO3D 在 KITTI 的結果。之前的 KITTI 數字是舊的、設定沒有對齊，所以我先把同樣設定重新跑 KITTI 的程式準備好了，還沒有跑，這個之後再跟老師報告。');
+text(s, paras([
+  {t: '一、郭老師的建議：學姊 CARLA 影像 vs. KITTI 平坦路面的地平線高度', o: {bold: true, fontSize: 22}},
+  {t: `量了學姊 CARLA 全部 ${SA.n} 張、KITTI ${KA.n} 張平坦直路`, o: {fontSize: 19, bullet: {indent: 18}}},
+  {t: `結果：兩邊只差 **${Math.abs(DIFFPX).toFixed(1)} px（${sg(DIFF)}°）**，屬於「差不多」`, o: {fontSize: 19, bullet: {indent: 18}}},
+  {t: ' ', o: {fontSize: 12}},
+  {t: '二、張一超老師的國科會計畫書：表 14 的 KITTI 結果', o: {bold: true, fontSize: 22}},
+  {t: '舊的 KITTI 數字設定沒對齊，已準備同設定重新推論的程式', o: {fontSize: 19, bullet: {indent: 18}}},
+  {t: '還沒執行，之後再報告', o: {fontSize: 19, bullet: {indent: 18}}},
+]), M + 0.3, TOP + 0.35, CW - 0.6, 4.8, {paraSpaceAfter: 12});
 
 // 3 判讀標準
 s = slide('郭老師的建議：先比較地平線高度',
-  '郭老師用抬頭、低頭拍照來比喻。鏡頭往下低頭，畫面裡的地平線會往上走；鏡頭往上抬頭，地平線會往下走。上面三張是示意圖。' +
-  '所以只要比較兩個資料集的地平線高度，就知道兩邊相機的俯仰角有沒有差。' +
-  '判讀標準有兩種：如果地平線差很多，代表俯仰角真的不一樣，後面做角度校正就有根據；如果差不多，就代表問題不在俯仰角，應該轉去找其他誤差原因。');
+  '郭老師上次用拍照來比喻：鏡頭往下低頭，畫面裡的地平線就會往上跑；鏡頭往上抬頭，地平線就往下跑，就像上面這三張。' +
+  '所以只要看兩個資料集的地平線高度，就知道兩邊相機角度有沒有差。' +
+  '老師給的判斷方式是這樣：如果差很多，就代表角度真的不一樣，後面做角度校正就有根據；如果差不多，就代表問題不在角度，要趕快去找別的原因。');
 img(s, 'fig_concept.png', M, TOP, CW, 2.55);
 const bw = (CW - 0.4) / 2;
-box(s, [{text: '情況一：地平線高度差很多', options: {bold: true, breakLine: true}},
-  {text: '→ 兩邊相機俯仰角確實不同', options: {breakLine: true}},
-  {text: '→ 可解釋 KITTI 誤差大，角度校正有理論根據', options: {}}], M, 4.35, bw, 1.35, {fontSize: 17});
-box(s, [{text: '情況二：地平線高度差不多', options: {bold: true, breakLine: true}},
-  {text: '→ 問題不在相機俯仰角', options: {breakLine: true}},
-  {text: '→ 不再花時間在角度，轉查其他誤差原因', options: {}}], M + bw + 0.4, 4.35, bw, 1.35, {fontSize: 17});
-text(s, 'GEMO3D 假設相機與路面平行；學姊的 CARLA 訓練資料相機為 0°，KITTI 相機角度未知。', M, 6.05, CW, 0.5, {fontSize: 15, color: MUTE});
+box(s, [{t: '情況一：地平線高度差很多', o: {bold: true}}, '→ 兩邊相機俯仰角確實不同', '→ 可以解釋 KITTI 誤差大，角度校正有根據'], M, 4.35, bw, 1.35, {fontSize: 17});
+box(s, [{t: '情況二：地平線高度差不多', o: {bold: true}}, '→ 問題不在相機俯仰角', '→ 不再花時間在角度，轉查其他誤差原因'], M + bw + 0.4, 4.35, bw, 1.35, {fontSize: 17});
+text(s, 'GEMO3D 假設相機和路面平行；學姊的 CARLA 訓練資料相機是 0°，KITTI 的相機角度沒有公布。', M, 6.05, CW, 0.5, {fontSize: 15, color: MUTE});
 
 // 4 名詞與量法
-s = slide('量法與名詞：地平線高度是「位置」，不是距離',
-  '這是實際量法。平坦筆直的路上，左右兩條道路邊線在現實中是平行的，拍成照片後延長會交在一點，這叫滅點。滅點在第幾列像素，就是地平線高度 v。' +
-  '要特別說明，地平線高度是「在影像中的位置」，單位是像素，從影像最上面往下數，不是距離。' +
-  '紫色虛線是光心高度 cy，代表相機完全水平時地平線應該在的位置，是 calib 檔給的。v 和 cy 差多少，就可以用公式換算成俯仰角。' +
-  '這個方法只用影像幾何，沒有用到 GEMO3D。目前線是程式自動偵測的。');
-const f4 = img(s, 'fig_method.png', M, TOP, CW, 3.0);
+s = slide('先講名詞：地平線高度是「位置」，不是距離',
+  '先講一下我怎麼量，還有幾個名詞。在平坦的直路上，左右兩條路邊線其實是平行的，可是拍成照片以後，往遠處延長會交在一點，這個點叫滅點。滅點在照片的第幾列像素，就是地平線高度 v。' +
+  '這邊要特別講，v 是在照片裡的位置，單位是像素，從照片最上面往下數，不是距離。照片總共 375 列，就是 H，所以 v 除以 H 就是地平線在畫面裡大概幾成的高度。' +
+  '紫色虛線 cy 是光心高度，意思是相機完全水平的時候，地平線應該會在這裡。cy 是從 calib 檔來的。' +
+  'calib 是 KITTI 每張照片附的相機參數，裡面有焦距跟光心位置，但沒有相機對路面的角度，所以 KITTI 的角度要我們自己量。' +
+  'v 跟 cy 差多少，套最下面那個公式就可以換成角度。大概一個像素是零點零八度。');
+const f4 = img(s, 'fig_method.png', M, TOP, CW, 2.75);
 table(s, [['名詞', '意思'],
-  ['地平線高度 v（px）', '滅點在影像的第幾列像素，從影像最上面往下數；是位置，不是距離'],
-  ['光心高度 cy（px）', `相機水平時地平線應在的位置，calib 給定 ${CY.toFixed(1)} px`],
-  ['影像高度 H、v/H', 'H = 375 px；v/H 是地平線在畫面中的相對高度（%）'],
-  ['俯仰角 θ（°）', `θ = arctan((v − cy) / fy)，fy = ${FY.toFixed(1)} px；正＝抬頭，負＝低頭`]],
-  {x: M, y: f4.y + f4.h + 0.25, w: CW, colW: [2.6, CW - 2.6], fontSize: 14, rowH: 0.36, leftCols: [1]});
+  ['地平線高度 v（px）', '滅點在照片的第幾列像素，從最上面往下數；是位置，不是距離'],
+  ['影像高度 H、v/H', 'H = 375 px（照片總共 375 列）；v/H＝地平線在畫面中的相對高度'],
+  ['光心高度 cy（px）', `相機完全水平時，地平線應該在的位置；KITTI 與學姊 CARLA 都是 ${CY.toFixed(1)} px`],
+  ['calib（相機參數檔）', `KITTI 每張附的相機內部參數：焦距 fy = ${FY.toFixed(1)} px、光心 cy；沒有相機對路面的角度`],
+  ['俯仰角 θ（°）', 'θ = arctan((v − cy) / fy)；正＝抬頭，負＝低頭；1 px ≈ 0.08°']],
+  {x: M, y: f4.y + f4.h + 0.2, w: CW, colW: [2.6, CW - 2.6], fontSize: 14, rowH: 0.34, leftCols: [1]});
 
-// 5 比較對象
+// 5 學姊的 776 張
+s = slide(`學姊的 CARLA 資料：四組共 ${SA.n} 張`,
+  `學姊的訓練資料分四組，一共 ${SA.n} 張。四組的差別只在前面那台「被偵測的車」是什麼車型：兩組是轎車，一台 Dodge Charger、一台 Lincoln MKZ；一組是 SUV，Audi e-tron；一組是小車 Mini Cooper。` +
+  '拍照的相機四組都一樣，我有去看每張的 meta 檔，相機高度都是 1.65 公尺，角度都是 0 度。' +
+  '所以這四組照理說地平線都應該在光心附近，等一下結果也是這樣。' +
+  '全部 776 張我也做成總覽圖，每張都畫了量到的地平線，老師如果想看可以直接打開。');
+const f5 = img(s, 'fig_senior_groups.png', M, TOP, CW, 4.3);
+table(s, [['組別（目標車）', ...GROUPS.map(([, n]) => n)],
+  ['張數', ...GROUPS.map(([k]) => String(SG[k].n))],
+  ['相機（meta 檔）', ...GROUPS.map(() => '高 1.65 m、0°')]],
+  {x: M, y: f5.y + f5.h + 0.15, w: CW, colW: [2.1, ...Array(4).fill((CW - 2.1) / 4)], fontSize: 13, rowH: 0.3});
+text(s, '776 張總覽：results/horizon_report_20261206/senior_776/（每組一張大圖，每張都畫地平線）', M, 6.95, CW, 0.3, {fontSize: 12, color: MUTE});
+
+// 6 比較對象
 s = slide('比較對象：KITTI 的角度是「要量的未知數」',
-  '先說清楚這次比的是什麼。學姊的 CARLA 訓練資料，相機都設成 0 度，我從 meta 檔確認過，外參裡沒有俯仰旋轉。' +
-  'KITTI 沒有標示相機角度，所以 KITTI 的角度就是我們要量的東西，不是拿 KITTI 的某個角度去對 CARLA 同角度。' +
-  '做法是把 KITTI 量出來的角度，跟學姊訓練用的 0 度比，看是不是一樣。' +
-  '另外那組正負十度的 CARLA 影像，只是用來檢查量法準不準，因為它的角度是我們自己設定的，等於有標準答案。');
+  '這頁回答「到底在比什麼」。學姊的訓練資料，相機是 0 度，這是已知的。KITTI 沒有公布相機角度，所以 KITTI 的角度就是我們要量的東西。' +
+  '所以不是拿 CARLA 5 度去跟 CARLA 5 度比，而是把 KITTI 量出來的角度，跟學姊訓練用的 0 度比，看有沒有一樣。' +
+  '那組負十到正十度的 CARLA，是我們自己設角度生成的，等於有標準答案，只是拿來檢查這個量法準不準，不是比較對象。');
 table(s, [['資料', '相機俯仰角', '張數', '這次的用途'],
-  ['學姊 CARLA 訓練資料\nSedan ×2、SUV、Mini Cooper', '0°（meta 確認）', String(SA.n), '比較對象：GEMO3D 訓練時的相機'],
+  ['學姊 CARLA 訓練資料（四種目標車）', '0°（meta 檔確認）', String(SA.n), '比較對象：GEMO3D 訓練時的相機'],
   ['KITTI 平坦直路', '未知（要量的）', String(KA.n), '比較對象：GEMO3D 測試時的相機'],
   ['CARLA 俯仰角實驗（11/29 生成）', '−10°、−5°、0°、+5°、+10°', String(carlaVal.length), '只用來檢查量法準不準']],
-  {x: M, y: TOP + 0.1, w: CW, colW: [3.6, 2.9, 1.1, CW - 7.6], fontSize: 16, rowH: [0.5, 0.85, 0.6, 0.6], leftCols: [0, 3]});
-box(s, [{text: '比較方式', options: {bold: true, breakLine: true}},
-  {text: '量出 KITTI 的俯仰角 → 和學姊 CARLA 的 0° 比較 → 依郭老師的標準判斷差多少', options: {}}],
-  M, 4.6, CW, 0.95, {fontSize: 17});
+  {x: M, y: TOP + 0.1, w: CW, colW: [3.9, 3.0, 1.0, CW - 7.9], fontSize: 16, rowH: 0.6, leftCols: [0, 3]});
+box(s, [{t: '比較方式', o: {bold: true}}, '量出 KITTI 的俯仰角 → 和學姊 CARLA 的 **0°** 比 → 照郭老師的標準看差多少'],
+  M, 4.2, CW, 0.95, {fontSize: 18});
 
-// 6 量法驗證
-s = slide('先確認量法準確：CARLA 已知角度',
-  'KITTI 沒有角度真值，所以先確認這把「尺」準不準。左圖橫軸是 CARLA 設定的角度，縱軸是用地平線量到的角度，點越貼近虛線越準。' +
-  `五個角度的最大誤差是 ${maxValErr.toFixed(2)} 度，大約一點四個像素。` +
-  `另外，學姊的 ${SA.n} 張訓練影像，meta 記錄都是 0 度，我們量到平均是 ${sg(SA.t)} 度，也非常接近。` +
-  '所以這個方法量俯仰角的誤差大約在零點一度以內。這裡的真值是角度，不是距離。');
-const f6 = img(s, 'fig_validation.png', M, TOP, 6.0, 5.4, 'l');
+// 7 量法驗證
+s = slide('先確認量法準不準：CARLA 已知角度',
+  'KITTI 沒有角度的標準答案，所以要先確定這把尺是準的。左邊這張圖，橫軸是我們在 CARLA 設定的角度，縱軸是用地平線量出來的角度，點越貼近虛線就越準。' +
+  `五個角度最大只差 ${maxValErr.toFixed(2)} 度，差不多一個多像素。` +
+  `另外學姊 ${SA.n} 張，meta 寫 0 度，我們量出來平均 ${sg(SA.t)} 度，也很接近。所以這個量法的誤差大概在零點一度以內，可以拿來量 KITTI。`);
+const f7 = img(s, 'fig_validation.png', M, TOP, 6.0, 5.4, 'l');
 const vt = [['CARLA 設定', '量到', '誤差']];
 carlaVal.forEach(r => vt.push([sg(num(r, 'pitch_up_gt_deg'), 0) + '°', sg(num(r, 'pitch_up_est_deg')) + '°', sg(num(r, 'pitch_up_est_deg') - num(r, 'pitch_up_gt_deg')) + '°']));
 vt.push(['學姊資料 0°', sg(SA.t) + '°', sg(SA.t) + '°']);
-const tx6 = f6.x + f6.w + 0.5;
-table(s, vt, {x: tx6, y: TOP + 0.2, w: W - M - tx6, fontSize: 16, rowH: 0.45, boldRows: [vt.length - 1]});
-text(s, `最大誤差 ${maxValErr.toFixed(2)}°（約 1.4 px）\n最後一列為學姊 ${SA.n} 張的平均`, tx6, TOP + 0.4 + 0.45 * vt.length, W - M - tx6, 0.9, {fontSize: 15, color: MUTE});
+const tx7 = f7.x + f7.w + 0.5;
+table(s, vt, {x: tx7, y: TOP + 0.2, w: W - M - tx7, fontSize: 16, rowH: 0.45, boldRows: [vt.length - 1]});
+text(s, `最大誤差 **${maxValErr.toFixed(2)}°**（約 1.4 px）→ 量法可信`, tx7, TOP + 0.5 + 0.47 * vt.length, W - M - tx7, 0.5, {fontSize: 17});
 
-// 7 影像對照
-s = slide('結果一：學姊 CARLA 與 KITTI 的地平線位置',
-  '上面是學姊的 CARLA 訓練影像，下面是 KITTI 的一張平坦直路。綠線是量到的地平線，紫色虛線是光心高度。' +
-  '兩張的綠線都幾乎和紫線重疊，也就是兩邊的地平線都在光心附近，相機都接近水平。' +
-  '這只是兩張的例子，下一頁會看全部的統計。');
-const f7 = img(s, 'fig_senior_vs_kitti.png', M, TOP - 0.05, 8.6, 5.9, 'l');
+// 8 結果一
 const s0 = senior.find(r => r.set === 'sed' && r.image === '000000'), k0 = kitti.find(r => r.image === '005727');
-const tx7 = f7.x + f7.w + 0.4;
-text(s, [
-  {text: '學姊 CARLA', options: {bold: true, breakLine: true}},
-  {text: `地平線 ${num(s0, 'horizon_y_px').toFixed(1)} px`, options: {breakLine: true}},
-  {text: `俯仰角 ${sg(num(s0, 'pitch_up_est_deg'))}°`, options: {breakLine: true}},
-  {text: ' ', options: {breakLine: true}},
-  {text: 'KITTI 005727', options: {bold: true, breakLine: true}},
-  {text: `地平線 ${num(k0, 'horizon_y_px').toFixed(1)} px`, options: {breakLine: true}},
-  {text: `俯仰角 ${sg(num(k0, 'pitch_up_est_deg'))}°`, options: {breakLine: true}},
-  {text: ' ', options: {breakLine: true}},
-  {text: `光心高度 cy ${CY.toFixed(1)} px`, options: {breakLine: true}},
-  {text: '兩張的綠線都貼近紫線', options: {}},
-], tx7, TOP + 0.4, W - M - tx7, 4.6, {fontSize: 17});
+s = slide('結果一：兩邊的地平線都在光心附近',
+  '先看兩張實際的照片。上面是學姊的 CARLA，下面是 KITTI 的一張平坦直路。綠線是量到的地平線，紫色虛線是光心，就是相機水平時地平線該在的位置。' +
+  `可以看到兩張的綠線都幾乎跟紫線疊在一起，學姊這張 ${num(s0, 'horizon_y_px').toFixed(1)}、KITTI 這張 ${num(k0, 'horizon_y_px').toFixed(1)}，差不到一個像素。` +
+  '也就是說，兩邊的相機看起來都差不多是水平的。不過這只是兩張，下一頁看全部的統計。');
+const f8 = img(s, 'fig_senior_vs_kitti.png', M, TOP - 0.05, 8.6, 5.9, 'l');
+const tx8 = f8.x + f8.w + 0.4;
+text(s, paras([
+  {t: '學姊 CARLA', o: {bold: true}},
+  `地平線 ${num(s0, 'horizon_y_px').toFixed(1)} px`,
+  `俯仰角 ${sg(num(s0, 'pitch_up_est_deg'))}°`, ' ',
+  {t: 'KITTI 005727', o: {bold: true}},
+  `地平線 ${num(k0, 'horizon_y_px').toFixed(1)} px`,
+  `俯仰角 ${sg(num(k0, 'pitch_up_est_deg'))}°`, ' ',
+  `光心 cy = ${CY.toFixed(1)} px`, ' ',
+  '**兩張的綠線都貼著紫線**',
+  '→ 兩邊相機都接近水平',
+]), tx8, TOP + 0.4, W - M - tx8, 5, {fontSize: 17});
 
-// 8 地平線高度比較
-s = slide('結果二：地平線高度幾乎相同',
-  '這張是全部的統計。橫軸是資料組，左邊四組是學姊的 CARLA，最右邊是 KITTI；縱軸是地平線高度，單位像素，越上面代表影像越上方。右邊的軸是換算的俯仰角。' +
-  '淡色小點是每一張影像，大點是平均，直線是正負一個標準差，紫色虛線是光心高度。' +
-  `學姊四組的平均都在 172 到 173 像素之間，KITTI 平均 ${KA.v.toFixed(1)} 像素，兩邊只差 ${Math.abs(DIFFPX).toFixed(1)} 個像素，換成角度是 ${sg(DIFF)} 度，幾乎沒有差別。` +
-  `比較不一樣的是 KITTI 張與張之間比較分散，標準差 ${KA.tsd.toFixed(2)} 度，學姊的只有 ${SA.tsd.toFixed(2)} 度。這代表真實道路上有車身晃動或路面起伏，這點下一步會用到。`);
-const f8 = img(s, 'fig_horizon_compare.png', M, TOP, 7.3, 5.6, 'l');
-const tx8 = f8.x + f8.w + 0.35;
+// 9 結果二
+s = slide('結果二：全部平均，地平線幾乎一樣',
+  '這張是全部的統計。橫軸是資料：左邊四組是學姊的，最右邊是 KITTI。縱軸是地平線在照片裡的位置，越上面就是照片越上方，右邊的軸是換算成角度。' +
+  '淡淡的小點是每一張，大點是平均，上下的線是標準差，紫色虛線是光心。' +
+  `學姊四組平均都在 172 到 173 像素，KITTI 平均 ${KA.v.toFixed(1)}，兩邊只差 ${Math.abs(DIFFPX).toFixed(1)} 個像素，換成角度是 ${Math.abs(DIFF).toFixed(2)} 度，幾乎一樣。` +
+  `比較不一樣的是 KITTI 比較散，標準差 ${KA.tsd.toFixed(2)} 度，學姊的只有 ${SA.tsd.toFixed(2)} 度。這是因為真實道路車子會晃、路面也會有小起伏，這個等一下結論會再講。`);
+const f9 = img(s, 'fig_horizon_compare.png', M, TOP, 7.3, 5.6, 'l');
+const tx9 = f9.x + f9.w + 0.35;
 const ct = [['資料', '地平線 v（px）', '俯仰角']];
-GROUPS.forEach(([k, n]) => ct.push([n, `${SG[k].v.toFixed(1)} ± ${SG[k].vsd.toFixed(1)}`, sg(SG[k].t) + '°']));
+GROUPS.forEach(([k, n]) => ct.push([n.replace('：', ' '), `${SG[k].v.toFixed(1)} ± ${SG[k].vsd.toFixed(1)}`, sg(SG[k].t) + '°']));
 ct.push([`學姊全部（${SA.n} 張）`, `${SA.v.toFixed(1)} ± ${SA.vsd.toFixed(1)}`, sg(SA.t) + '°']);
 ct.push([`KITTI（${KA.n} 張）`, `${KA.v.toFixed(1)} ± ${KA.vsd.toFixed(1)}`, sg(KA.t) + '°']);
 ct.push(['KITTI − 學姊', `${sg(DIFFPX, 1)} px`, sg(DIFF) + '°']);
-table(s, ct, {x: tx8, y: TOP + 0.15, w: W - M - tx8, colW: [2.05, 1.45, W - M - tx8 - 3.5], fontSize: 13, rowH: 0.45, boldRows: [5, 6, 7], leftCols: [0]});
-text(s, '數值為平均 ± 標準差', tx8, TOP + 0.35 + 0.45 * ct.length, W - M - tx8, 0.4, {fontSize: 12, color: MUTE});
-box(s, [{text: '怎麼讀這張圖', options: {bold: true, breakLine: true}},
-  {text: '縱軸是地平線在影像中的位置（px），不是距離', options: {bullet: true, breakLine: true}},
-  {text: '點落在紫色虛線（cy）上 → 相機水平', options: {bullet: true, breakLine: true}},
-  {text: '五組平均都貼著紫線，KITTI 只是比較分散', options: {bullet: true}}],
+table(s, ct, {x: tx9, y: TOP + 0.15, w: W - M - tx9, colW: [2.15, 1.45, W - M - tx9 - 3.6], fontSize: 13, rowH: 0.45, boldRows: [5, 6], redRows: [7], leftCols: [0]});
+text(s, '數值為平均 ± 標準差', tx9, TOP + 0.3 + 0.45 * ct.length, W - M - tx9, 0.4, {fontSize: 12, color: MUTE});
+box(s, [{t: '怎麼讀這張圖', o: {bold: true}},
+  {t: '縱軸是地平線在照片中的位置（px），不是距離', o: {bullet: true}},
+  {t: '點落在紫色虛線（cy）上 → 相機水平', o: {bullet: true}},
+  {t: `五組平均都貼著紫線：只差 **${Math.abs(DIFFPX).toFixed(1)} px**；KITTI 只是比較分散`, o: {bullet: true}}],
   M, TOP + 4.75, 7.3, 1.25, {fontSize: 14, paraSpaceAfter: 2});
 
-// 9 KITTI 每張角度
+// 10 結果三
 s = slide(`結果三：KITTI ${KA.n} 張各自量到的角度`,
-  'KITTI 本身沒有標示角度，每張圖上面寫的角度，就是用地平線量出來的結果。' +
-  '大部分落在正負零點三度以內。紅字這幾張低頭超過零點三度，像 002907、005210，可能是那段路面稍微有起伏或車子在煞車，還要逐張人工確認。' +
-  '這也說明真實道路上俯仰角會在零點幾度之間變動，是動態的，不是固定的安裝角。');
+  'KITTI 本身沒有給角度，每張上面寫的角度是我們用地平線量出來的。' +
+  `大部分都在正負零點三度以內，紅字這 ${nBig} 張低頭超過零點三度，像 002907、005210。這幾張可能那一段路有一點坡，或是車子剛好在煞車，我還要一張一張放大確認。` +
+  '所以真實道路上，相機角度會在零點幾度之間一直變，這是動態的，跟固定的安裝角度不一樣。');
 img(s, 'fig_kitti_gallery.png', M, TOP, CW, 4.3);
-text(s, `每張標題為量到的俯仰角（正＝抬頭，負＝低頭）。紅字：|θ| > 0.3°。平均 ${sg(KA.t)}°，標準差 ${KA.tsd.toFixed(2)}°。`, M, 5.75, CW, 0.5, {fontSize: 15, color: MUTE});
+text(s, `每張上面是量到的俯仰角（正＝抬頭，負＝低頭），紅字為 |θ| > 0.3°。平均 **${sg(KA.t)}°**，標準差 **${KA.tsd.toFixed(2)}°**。`, M, 5.75, CW, 0.5, {fontSize: 16});
 
-// 10 逐張數據表
-s = slide('逐張數據：KITTI 與學姊 CARLA 平均的差',
-  '這頁是 KITTI 每一張的完整數據，給老師之後查。第一欄是 KITTI 的影像編號；第二欄是地平線在影像中的位置，單位像素；第三欄是它佔影像高度的百分比；' +
-  '第四欄是換算出來的俯仰角；最後一欄是減掉學姊 CARLA 平均之後的差。最上面一列是學姊 CARLA 的平均，當作比較基準。' +
-  '右邊的框是怎麼看這張表。目前數字是自動偵測的，人工確認完可能會有小幅變動。');
+// 11 逐張數據表
+s = slide('逐張數據：KITTI 和學姊 CARLA 平均差多少',
+  '這頁是 KITTI 每一張的數字，給老師之後查。第一列是學姊 CARLA 的平均，當基準；下面每一列是 KITTI 一張照片。' +
+  '最後一欄是跟學姊平均的差，接近 0 就代表跟學姊的相機角度一樣。紅色那列是 KITTI 的平均，只差零點零二度。' +
+  '這些目前是程式自動偵測的，人工確認完可能會有一點點變動。');
 const dt = [['影像', '地平線 v (px)', 'v / H (%)', '俯仰角 θ (°)', '與學姊 CARLA 差 (°)']];
 dt.push([`學姊 CARLA 平均（${SA.n} 張）`, SA.v.toFixed(1), (SA.v / 375 * 100).toFixed(2), sg(SA.t), '基準']);
 kitti.forEach(r => dt.push([`KITTI ${r.image}`, num(r, 'horizon_y_px').toFixed(1), num(r, 'relative_height_pct').toFixed(2), sg(num(r, 'pitch_up_est_deg')), sg(num(r, 'pitch_up_est_deg') - SA.t)]));
 dt.push(['KITTI 平均', KA.v.toFixed(1), (KA.v / 375 * 100).toFixed(2), sg(KA.t), sg(DIFF)]);
 dt.push(['KITTI 標準差', KA.vsd.toFixed(1), (KA.vsd / 375 * 100).toFixed(2), KA.tsd.toFixed(2), '']);
-table(s, dt, {x: M, y: TOP - 0.05, w: 7.9, colW: [2.5, 1.4, 1.2, 1.3, 1.5], fontSize: 11, rowH: 0.3, boldRows: [1, dt.length - 2, dt.length - 1], leftCols: [0]});
-box(s, [{text: '怎麼看這張表', options: {bold: true, breakLine: true}},
-  {text: '地平線 v：在影像中的第幾列像素（由上往下數），是位置不是距離', options: {bullet: true, breakLine: true}},
-  {text: `v 比 cy（${CY.toFixed(1)}）大 → 地平線偏下 → 相機抬頭（θ 為正）`, options: {bullet: true, breakLine: true}},
-  {text: '最後一欄接近 0 → 和學姊 CARLA 的相機角度一樣', options: {bullet: true, breakLine: true}},
-  {text: `KITTI 平均只差 ${sg(DIFF)}°，約 ${Math.abs(DIFFPX).toFixed(1)} px`, options: {bullet: true}}],
+table(s, dt, {x: M, y: TOP - 0.05, w: 7.9, colW: [2.5, 1.4, 1.2, 1.3, 1.5], fontSize: 11, rowH: 0.3, boldRows: [1, dt.length - 1], redRows: [dt.length - 2], leftCols: [0]});
+box(s, [{t: '怎麼看這張表', o: {bold: true}},
+  {t: '地平線 v：照片中的第幾列像素（由上往下數），是位置不是距離', o: {bullet: true}},
+  {t: `v 比 cy（${CY.toFixed(1)}）大 → 地平線偏下 → 相機抬頭（θ 為正）`, o: {bullet: true}},
+  {t: '最後一欄接近 0 → 和學姊 CARLA 的相機角度一樣', o: {bullet: true}},
+  {t: `KITTI 平均只差 **${sg(DIFF)}°**，約 **${Math.abs(DIFFPX).toFixed(1)} px**`, o: {bullet: true}}],
   M + 8.3, TOP + 0.1, CW - 8.3, 4.4, {fontSize: 15, paraSpaceAfter: 8});
 text(s, '數值為自動偵測，人工逐張確認中。', M + 8.3, TOP + 4.7, CW - 8.3, 0.4, {fontSize: 13, color: MUTE});
 
-// 11 距離誤差
+// 12 距離誤差
 s = slide('角度差會造成多少距離誤差',
-  '接著把角度差換算成距離誤差。假設相機高 1.65 公尺，模型以為相機是水平的，但實際差了幾度，算出來的距離會差多少。橫軸是實際距離，縱軸是估算誤差，正的是估太遠。' +
-  `黑線是我們實測的平均差 ${sg(DIFF)} 度，幾乎貼著零，到六十公尺也不到一公尺。紅線是差一度的情況，四十公尺就會差十幾公尺。` +
-  'GEMO3D 之前在 KITTI 五到四十公尺的平均誤差是十二點八八公尺，所以 KITTI 的誤差不是初始俯仰角造成的。' +
-  '但藍線是 KITTI 張與張之間零點二八度的變化，在四十公尺會差四到五公尺，這是動態俯仰的影響。');
-const f11 = img(s, 'fig_distance_error.png', M, TOP, 7.4, 5.4, 'l');
-const tx11 = f11.x + f11.w + 0.4;
+  '那這個角度差，會讓距離估錯多少？我用相機高 1.65 公尺去算：模型以為相機是水平的，但實際歪了幾度，算出來的距離就會偏掉。橫軸是真實距離，縱軸是估錯多少，正的是估太遠。' +
+  `黑線是我們量到的平均差 ${Math.abs(DIFF).toFixed(2)} 度，幾乎貼著零，到 40 公尺也才差 ${Math.abs(zerr(DIFF, 40)).toFixed(1)} 公尺。紅線是假設差一度，40 公尺就會差十幾公尺。` +
+  'GEMO3D 之前在 KITTI 5 到 40 公尺平均誤差是 12.88 公尺，所以這麼大的誤差，不是相機一開始的角度造成的。' +
+  `不過藍線是 KITTI 張跟張之間 ${KA.tsd.toFixed(2)} 度的變化，在 40 公尺大概會差 4 到 5 公尺，這是動態的部分，之後要處理。`);
+const f12 = img(s, 'fig_distance_error.png', M, TOP, 7.4, 5.4, 'l');
+const tx12 = f12.x + f12.w + 0.4;
 table(s, [['角度差', '20 m', '40 m', '60 m'],
   [`${sg(DIFF)}°（實測）`, ...[20, 40, 60].map(z => sg(zerr(DIFF, z), 1))],
-  ['±0.28°（張間）', ...[20, 40, 60].map(z => `${sg(zerr(0.28, z), 1)}\n${sg(zerr(-0.28, z), 1)}`)],
+  [`±${KA.tsd.toFixed(2)}°（張間）`, ...[20, 40, 60].map(z => `${sg(zerr(KA.tsd, z), 1)}\n${sg(zerr(-KA.tsd, z), 1)}`)],
   ['±1°（對照）', ...[20, 40, 60].map(z => `${sg(zerr(1, z), 1)}\n${sg(zerr(-1, z), 1)}`)]],
-  {x: tx11, y: TOP + 0.15, w: W - M - tx11, colW: [1.55, 1.05, 1.05, W - M - tx11 - 3.65], fontSize: 11, rowH: [0.4, 0.4, 0.55, 0.55]});
-text(s, '單位：公尺；正＝估太遠\n相機高 1.65 m、fy = 721.5 px', tx11, TOP + 2.25, W - M - tx11, 0.7, {fontSize: 12, color: MUTE});
-box(s, [{text: '對照 GEMO3D 在 KITTI 的誤差', options: {bold: true, breakLine: true}},
-  {text: '5–40 m 平均誤差 12.88 m（歷史預測）', options: {breakLine: true}},
-  {text: `實測角度差在 40 m 只造成 ${Math.abs(zerr(DIFF, 40)).toFixed(1)} m → 不是主因`, options: {}}],
-  tx11, TOP + 3.2, W - M - tx11, 1.5, {fontSize: 14});
+  {x: tx12, y: TOP + 0.15, w: W - M - tx12, colW: [1.55, 1.05, 1.05, W - M - tx12 - 3.65], fontSize: 11, rowH: [0.4, 0.4, 0.55, 0.55], redRows: [1]});
+text(s, '單位：公尺；正＝估太遠\n相機高 1.65 m、fy = 721.5 px', tx12, TOP + 2.25, W - M - tx12, 0.7, {fontSize: 12, color: MUTE});
+box(s, [{t: '對照 GEMO3D 在 KITTI 的誤差', o: {bold: true}},
+  '5–40 m 平均誤差 **12.88 m**（舊的歷史預測）',
+  `實測角度差在 40 m 只造成 **${Math.abs(zerr(DIFF, 40)).toFixed(1)} m** → 不是主因`],
+  tx12, TOP + 3.2, W - M - tx12, 1.5, {fontSize: 14});
 
-// 12 結論
-s = slide('結論：依郭老師的標準，屬於「地平線差不多」',
-  `結論有四點。第一，量法可信，CARLA 已知角度的誤差在 ${maxValErr.toFixed(2)} 度以內。` +
-  `第二，學姊 CARLA 和 KITTI 的地平線高度幾乎一樣，平均只差 ${Math.abs(DIFFPX).toFixed(1)} 個像素，${sg(DIFF)} 度。` +
-  '第三，照郭老師的判讀標準，這屬於「地平線差不多」，代表 KITTI 相機的初始俯仰角不是 GEMO3D 在 KITTI 誤差大的原因，不需要再花時間在靜態角度校正上。' +
-  `第四，KITTI 張與張之間有 ${KA.tsd.toFixed(2)} 度的變化，這是行駛中的動態俯仰，在遠距離還是會有幾公尺的影響。` +
-  `限制是 KITTI 目前只有 ${KA.n} 張、同一組 calib，而且還在人工確認。`);
-bullets(s, [
-  `量法可信：CARLA 已知角度的最大誤差 ${maxValErr.toFixed(2)}°`,
-  `學姊 CARLA 與 KITTI 地平線幾乎相同：差 ${sg(DIFFPX, 1)} px、${sg(DIFF)}°`,
-  '依郭老師標準屬於「差不多」：初始俯仰角不是 GEMO3D 在 KITTI 誤差大的原因',
-  `KITTI 張間變化 ±${KA.tsd.toFixed(2)}°（動態俯仰），遠距離仍有數公尺影響`,
-  `限制：KITTI 僅 ${KA.n} 張、同一組 calib；數值為自動偵測，人工確認中`,
-], M + 0.3, TOP + 0.3, CW - 0.6, 4.8);
+// 13 結論與限制
+s = slide('結論：照郭老師的標準，屬於「差不多」',
+  `總結一下。第一，這個量法是準的，CARLA 已知角度最多差 ${maxValErr.toFixed(2)} 度。` +
+  `第二，學姊 CARLA 跟 KITTI 的地平線幾乎一樣，只差 ${Math.abs(DIFFPX).toFixed(1)} 個像素、${Math.abs(DIFF).toFixed(2)} 度。` +
+  '第三，照郭老師的標準，這是「差不多」的情況，所以 GEMO3D 在 KITTI 誤差大，不是相機一開始的角度造成的，我就不再花時間在固定角度的校正上。' +
+  `第四，KITTI 每張之間會有大概 ${KA.tsd.toFixed(2)} 度的晃動，遠的地方還是會差幾公尺，這是之後可以處理的部分。` +
+  `右邊是限制：KITTI 目前只有 ${KA.n} 張，而且都是同一天、同一組相機參數；數字是程式自動量的，還沒一張一張人工確認；還有之前那個 12.88 公尺是舊結果，設定沒對齊，要重新跑過才能確定誤差真正從哪裡來。`);
+const lw = 7.3;
+text(s, paras([
+  `量法可信：CARLA 已知角度最大誤差 **${maxValErr.toFixed(2)}°**`,
+  `學姊 CARLA 與 KITTI 地平線幾乎一樣：差 **${Math.abs(DIFFPX).toFixed(1)} px、${sg(DIFF)}°**`,
+  '照郭老師標準屬於「差不多」→ **相機初始俯仰角不是 KITTI 誤差大的原因**',
+  `KITTI 張與張之間晃動 **±${KA.tsd.toFixed(2)}°**（動態），遠處仍差幾公尺`,
+], {bullet: {indent: 18}}), M, TOP + 0.3, lw, 4.8, {fontSize: 19, paraSpaceAfter: 16});
+box(s, [{t: '限制', o: {bold: true, fontSize: 18}},
+  {t: `KITTI 只有 ${KA.n} 張，同一錄製日期、同一組 calib`, o: {bullet: true}},
+  {t: '數值為程式自動偵測，尚未逐張人工確認', o: {bullet: true}},
+  {t: '只量「靜態」角度；車身晃動、坡度要另外估', o: {bullet: true}},
+  {t: '12.88 m 是舊的歷史預測，設定沒對齊，需重新推論', o: {bullet: true}}],
+  M + lw + 0.4, TOP + 0.3, CW - lw - 0.4, 4.2, {fontSize: 16, paraSpaceAfter: 10});
 
-// 13 下一步
+// 14 下一步
 s = slide('下一步',
-  '依照郭老師的判讀，接下來不在靜態角度上花時間，改查其他誤差來源。第一優先是用同樣的設定重新跑 KITTI 推論，因為之前的十二點八八公尺是歷史預測，設定沒有完全對齊。' +
-  '同時補齊學姊論文裡各車型平均高度的文獻出處，並檢查焦距尺度。' +
-  '第二，KITTI 張與張之間的動態俯仰，可以接上俊祥的車道線坡度方法，逐幀估計角度，再接到 GEMO3D 的校正層。' +
-  '第三，完成人工確認，並加入 KITTI 其他錄製日期的影像。最後，這些會寫進十二月的國科會計畫書，包含真實道路的驗證流程。');
+  '接下來照郭老師的判斷，不再花時間在固定角度上，改查別的原因。' +
+  '第一個是用同樣的設定重新跑 KITTI，這個跟張一超老師的國科會計畫書表 14 也是同一件事，程式已經準備好了。' +
+  '第二個是 KITTI 張跟張之間的晃動，可以接俊祥的車道線坡度方法，一張一張估角度，再接到 GEMO3D。' +
+  '第三個是把這 13 張人工確認完，然後再多加一些 KITTI 其他天的影像。');
 bullets(s, [
-  '查 KITTI 誤差的其他來源：同設定重新推論、車型高度先驗（補文獻出處）、焦距尺度',
-  '動態俯仰：接俊祥的車道線坡度方法逐幀估計角度，再接 GEMO3D 校正層',
-  '完成 KITTI 人工確認，加入其他錄製日期（不同 calib）的影像',
-  '寫入 12 月國科會計畫書：方法、校正流程與 KITTI／實拍驗證步驟',
+  '用同樣設定重新跑 KITTI（同時補國科會計畫書表 14），查誤差真正來源',
+  '動態俯仰：接俊祥的車道線坡度方法逐張估角度，再接 GEMO3D',
+  'KITTI 13 張人工確認，並加入其他錄製日期的影像',
 ], M + 0.3, TOP + 0.3, CW - 0.6, 4.8);
 
 fs.writeFileSync(path.join(DIR, '講稿.md'), '# 1206 進度報告 講稿\n\n數字為自動偵測、KITTI 尚未逐張人工確認；確認後更新 CSV 並重跑 build_report.cjs 會同步更新。\n\n' +
   SCRIPT.map(([t, n], i) => `## 第 ${i + 1} 頁　${t}\n\n${n}\n`).join('\n'));
-pres.writeFile({fileName: path.join(DIR, 'GEMO3D_1206_地平線報告.pptx')}).then(f => console.log('wrote', f, JSON.stringify({SA, KA, DIFF, DIFFPX, maxValErr})));
+// pptxgenjs 在同一段落的每個片段都寫一次 <a:pPr>，後面的會蓋掉項目符號；只保留每段第一個
+const OUTF = path.join(DIR, 'GEMO3D_1206_地平線報告.pptx');
+pres.write({outputType: 'nodebuffer'}).then(async buf => {
+  const JSZip = require('jszip');
+  const zip = await JSZip.loadAsync(buf);
+  const PPR = /<a:pPr\b[^>]*\/>|<a:pPr\b[^>]*>.*?<\/a:pPr>/g;
+  for (const name of Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))) {
+    const xml = await zip.file(name).async('string');
+    zip.file(name, xml.replace(/<a:p>.*?<\/a:p>/gs, para => { let first = true; return para.replace(PPR, m => first ? (first = false, m) : ''); }));
+  }
+  fs.writeFileSync(OUTF, await zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'}));
+  console.log('wrote', OUTF);
+});

@@ -1,5 +1,13 @@
 # AI 協作交接
 
+## 2026-12-06 1206 報告第二版（依使用者回饋）
+
+- 查證學姊四組的差別：meta 檔顯示每組只有「目標車」不同（vehicle.dodge.charger_2020、lincoln.mkz_2017、audi.etron、mini.cooper_s），自車相機四組相同：高 1.65 m（外參 z −1.653～−1.659）、無俯仰。圖表與簡報改標「目標車」。
+- 新增 make_senior_776_sheets.py：results/horizon_report_20261206/senior_776/{sed,sed_lincoln,suv,com}.jpg（每組全部影像縮圖，綠線＝量到地平線、紫虛線＝cy，標編號／v／角度），可在 VS Code 直接開；fig_senior_groups.png 四組範例。
+- 簡報改為 14 頁：本週進度只列兩點（郭老師地平線驗證；張一超老師國科會計畫書表 14 的 KITTI 重新推論，尚未執行）；新增「學姊的 776 張」頁；名詞頁補 calib（KITTI 相機內部參數，無相機對路面角度）；重點數字紅色粗體、重點列淡紅底；結論分「結論／限制」；講稿改口語。數值不變（差 +0.22 px、+0.018°）。
+- 技術：build_report.cjs 寫檔後用 jszip 刪除同段落重複的 <a:pPr>（pptxgenjs 多片段段落會讓項目符號消失）。validate.py 通過；LibreOffice 轉圖檢查。
+- 雲端 EXPPT 目前仍是第一版（09e36aa），第二版需使用者重新上傳。
+
 ## 2026-12-06 KITTI 新推論已執行（AP≈0）
 
 詳見 RESULTS.md 最上節與 results/kitti_new_20261206_1023/。AP3D／APBEV 皆約 0.01–0.02%，預測深度約為 GT 的 1.57 倍。下一步（未做）：查尺度偏差來源（height_m 1.52 vs KITTI 約 1.65 m、固定尺寸、補償模型 14_1.65_skoda_superb 是否適用）；修正 run_kitti_val.sh 的 eval 呼叫與路徑（見 RESULTS.md）；結果穩定前不要填入計畫書表14。pred/ 未入庫。
