@@ -8,6 +8,10 @@
 - 技術：build_report.cjs 寫檔後用 jszip 刪除同段落重複的 <a:pPr>（pptxgenjs 多片段段落會讓項目符號消失）。validate.py 通過；LibreOffice 轉圖檢查。
 - 雲端 EXPPT 目前仍是第一版（09e36aa），第二版需使用者重新上傳。
 
+## 2026-12-06 KITTI 腳本已修正（待重跑）
+
+run_kitti_val.sh／README 已依第一次實跑修正；關鍵：第一次用的 14_1.65_skoda_superb.pkl 是舊版加法補償，不是 Rank-1，需找 *rank_ratio*.pkl 重跑並看 diagnose_stages.py 輸出。見 RESULTS.md 最上節。
+
 ## 2026-12-06 KITTI 新推論已執行（AP≈0）
 
 詳見 RESULTS.md 最上節與 results/kitti_new_20261206_1023/。AP3D／APBEV 皆約 0.01–0.02%，預測深度約為 GT 的 1.57 倍。下一步（未做）：查尺度偏差來源（height_m 1.52 vs KITTI 約 1.65 m、固定尺寸、補償模型 14_1.65_skoda_superb 是否適用）；修正 run_kitti_val.sh 的 eval 呼叫與路徑（見 RESULTS.md）；結果穩定前不要填入計畫書表14。pred/ 未入庫。

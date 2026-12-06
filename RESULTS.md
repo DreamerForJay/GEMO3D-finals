@@ -1,3 +1,7 @@
+## 2026-12-06 run_kitti_val.sh 依第一次實跑修正（尚未重跑）
+
+依 results/kitti_new_20261206_1023/run_as_executed.sh 與 run.log 修正 kitti_new_inference/：自動偵測 GEMO3D 資料夾（~/Documents/GEMO3D）、python 環境（mono3d）、權重位置；評估改為 kitti_eval 的 `results/<name>/data` 軟連結＋`./evaluate_object <name> val`；val.txt 以 `grep -c .` 計數。**重要發現**：第一次實跑 run.log 顯示載入 `14_1.65_skoda_superb.pkl (angle_depth_error_additive_legacy)`，即舊版加法補償，不是 Rank-1；因此該次 AP≈0 的結果不是 Rank-1 設定。新腳本預設尋找 `*rank_ratio*.pkl`，找不到即停止（`ALLOW_LEGACY=1` 才可用舊模型並會警告）。新增 diagnose_stages.py（以 2D IoU≥0.5 配對 GT，逐階段比較 z_est／補償後／最佳化後與 GT 的比值），已用合成資料驗證可還原預設偏差。`--height_m` 在程式中是車輛高度 H（z_est=fy·H/框高），不是相機高度。run_kitti_val.sh 本身僅做語法檢查，未在實驗室機器重跑；尚未有 Rank-1 設定的 KITTI 結果。
+
 ## 2026-12-06 KITTI 新推論已在本機執行（AP 幾乎為 0）
 
 做了什麼：在本機（RTX 3060）用 GEMO3D（~/Documents/GEMO3D，commit 9fb7558）依 kitti_new_inference/run_kitti_val.sh 的參數跑完 KITTI val，不使用 GT。先 5 張冒煙測試，再全量；3769 張（val.txt 3770 行含 1 空行）全部完成，19319 筆預測，無報錯。以 ~/eval_kitti 的 evaluate_object 評估。
