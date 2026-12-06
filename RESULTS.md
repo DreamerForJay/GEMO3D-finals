@@ -1,3 +1,7 @@
+## 2026-12-06 KITTI 新推論執行包（尚未執行）
+
+新增 kitti_new_inference/：run_kitti_val.sh（現行 GEMO3D 在 KITTI val 重新推論，固定 sedan 尺寸、Rank-1 補償、tight-fit，不使用 GT）、summarize_ap.py（讀官方評估輸出算 AP3D／APBEV R40）、README.md。**尚未在伺服器執行，無任何新數字**；腳本也未在撰寫端實測。歷史 MAE 12.8753 m 仍為設定未對齊的舊結果。用途：國科會計畫書 GRADE3D 2.8.6 表14 的 KITTI 列。
+
 # 決賽實驗與 Demo 更新 — 2026-11-18
 
 ## 2026-12-06 互動工具展示與18張影像重算
