@@ -1,3 +1,12 @@
+## 2026-12-06 KITTI 深度放大的真正階段：tight-fit（非補償）
+
+重新拆解 kitti_new_20261206_1059（Rank-1）既有預測，不重跑推論。GEMO3D pipeline.py 中 z_pre_fb 是在「補償＋tight-fit」之後才記錄，先前 diagnose_stages.py 標成「補償後」會誤導。新腳本 kitti_new_inference/diagnose_stage_split.py 把補償單獨算（z_est − comp_init）：
+- 針孔 z_est：z/GT 中位 0.944，5–40 m MAE 1.87 m（偏差 −1.24 m）
+- 補償後（未 tight-fit）：z/GT 1.026，MAE 1.65 m（偏差 +0.39 m）→ 補償其實改善
+- tight-fit 後：z/GT 1.534，MAE 12.03 m（偏差 +11.55 m）→ 放大發生在 tight-fit
+原因（程式確認）：CARLA 有 meta 外參 → 走地面平面 tight-fit；KITTI 無 meta，used_ground_y 全為 0 → 退回 solve_translation_tightfit（x,y,z 自由、固定 sedan 尺寸投影框貼 2D 框）。為何這條退回路徑把 z 推遠約 1.5 倍（朝向、固定尺寸等）尚未驗證。
+限制：只用 2D IoU≥0.5 配對；MAE 與 11/29 歷史指標（IoU≥0.3）不同口徑；「針孔×1.06」為樣本內示範。下一步：KITTI 關閉 --tightfit 重跑並重算 AP；或依地平線結果（KITTI 俯仰≈0）以相機高 1.65 m 建 KITTI 地面平面，讓 KITTI 走與 CARLA 相同的地面 tight-fit。輸出：results/kitti_new_20261206_1059_rank1/diagnose_stage_split.txt。
+
 ## 2026-12-06 KITTI 新推論（Rank-1 補償）重跑：AP 仍≈0，偏差出在補償階段
 
 命令：`cd ~ && bash /home/e114/Desktop/GEMO3D-finals/kitti_new_inference/run_kitti_val.sh`（commit 57ee1ac 的腳本；須用絕對路徑呼叫，相對路徑會因腳本 cd 後 `cp "$0"` 失敗而在推論前停止）。GEMO3D ~/Documents/GEMO3D（9fb7558）；補償模型 ~/Desktop/mono3d/GEMO3D/comp/sed_rank_ratio_linear_model.pkl，log 確認載入型別為 rank1_ratio_linear_depth_svd_unconstrained（sha256 見 weights_sha256.txt）。3769 張、19319 筆預測，無 GT 輸入。
