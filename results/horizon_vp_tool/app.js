@@ -4,7 +4,7 @@ const D = window.HVP_DATA;
 const KEY = 'gemo3d_hvp_v1';
 const COL = {L: '#1f6fd1', R: '#d23c3c', H: '#1e9e4a', GT: '#e08a1e', CY: '#b620e0'};
 let S = load();           // {id: {lines, status}}
-let cur = 0, imgs = {}, sel = null, drag = null;
+let cur = 0, imgs = {}, sel = null, drag = null, editing = false, showH = false;
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -41,7 +41,28 @@ window.showTab = showTab;
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 // ---------- 清單 ----------
-const BADGE = {auto: ['b-auto', '自動'], adj: ['b-adj', '已調整'], ok: ['b-ok', '已確認'], ex: ['b-ex', '排除']};
+const BADGE = {auto: ['b-auto', '未看'], adj: ['b-adj', '已調整'], ok: ['b-ok', '已確認'], ex: ['b-ex', '排除']};
+const STATUS_TXT = {auto: '還沒看（自動偵測）', adj: '已調整，還沒按確認', ok: '✔ 已確認', ex: '✕ 已排除'};
+function renderProgress() {
+  const c = {auto: 0, adj: 0, ok: 0, ex: 0};
+  D.forEach(e => c[st(e).status]++);
+  const done = c.ok + c.ex;
+  document.getElementById('progTxt').textContent =
+    `進度 ${done} / ${D.length}（✔ 確認 ${c.ok}　✕ 排除 ${c.ex}` + (c.adj ? `　✏ 調整中 ${c.adj}` : '') + '）';
+  document.getElementById('progBar').style.width = (done / D.length * 100) + '%';
+  const box = document.getElementById('doneBox');
+  box.hidden = done < D.length;
+  box.firstChild.textContent = `🎉 ${D.length} 張都看完了！請到 `;
+}
+// 下一張還沒處理的；全部處理完就單純往下一張
+function goNext() {
+  editing = false; sel = null;
+  for (let k = 1; k <= D.length; k++) {
+    const i = (cur + k) % D.length, s = st(D[i]).status;
+    if (s === 'auto' || s === 'adj') { cur = i; renderList(); draw(); return; }
+  }
+  nav(1);
+}
 function renderList() {
   const el = document.getElementById('list');
   el.innerHTML = '';
@@ -56,7 +77,7 @@ function renderList() {
       d.className = 'item' + (i === cur ? ' on' : '');
       const label = ds === 'CARLA' ? `${e.name} <small class="v">真值 ${fmt(e.gt_pitch, 0)}°</small>` : e.name;
       d.innerHTML = `<span class="nm">${label}</span><span class="v">${m.ok ? fmt(m.pitch) + '°' : '—'}<span class="badge ${b[0]}">${b[1]}</span></span>`;
-      d.onclick = () => { cur = i; sel = null; renderList(); draw(); };
+      d.onclick = () => { cur = i; sel = null; editing = false; renderList(); draw(); };
       el.appendChild(d);
     });
   });
@@ -72,16 +93,16 @@ function getImg(e, cb) {
 function drawScene(c, e, im, opt = {}) {
   const m = measure(e), s = m.s;
   c.drawImage(im, 0, 0);
-  const W = e.W, lw = opt.lw || 2.5;
+  const W = e.W, lw = opt.lw || 2.5, full = opt.full || showH;
   c.lineWidth = 2.5; c.setLineDash([10, 6]); c.strokeStyle = COL.CY;
-  c.beginPath(); c.moveTo(0, e.cy); c.lineTo(W, e.cy); c.stroke();
-  if (e.gt_pitch != null) {
+  if (full) { c.beginPath(); c.moveTo(0, e.cy); c.lineTo(W, e.cy); c.stroke(); }
+  if (full && e.gt_pitch != null) {
     const gy = e.cy + e.fy * Math.tan(e.gt_pitch * Math.PI / 180);
     c.strokeStyle = COL.GT; c.setLineDash([3, 4]); c.lineWidth = 2;
     c.beginPath(); c.moveTo(0, gy); c.lineTo(W, gy); c.stroke();
   }
   c.setLineDash([]);
-  if (m.ok) {
+  if (m.ok && full) {
     c.strokeStyle = COL.H; c.lineWidth = lw;
     c.beginPath(); c.moveTo(0, m.y); c.lineTo(W, m.y); c.stroke();
   }
@@ -116,10 +137,12 @@ function draw() {
   getImg(e, im => {
     if (cv.width !== e.W) { cv.width = e.W; cv.height = e.H; }
     const m = drawScene(ctx, e, im);
-    document.getElementById('imgTitle').textContent =
-      e.dataset === 'CARLA' ? `CARLA ${e.name}（設定角度 ${fmt(e.gt_pitch, 0)}°）` : `KITTI ${e.name}`;
-    document.getElementById('imgSrc').textContent = e.src.replace('/home/e114/KITTI_ROOT/', 'KITTI_ROOT/');
-    document.getElementById('lgGt').style.display = e.gt_pitch == null ? 'none' : '';
+    document.getElementById('imgTitle').textContent = `第 ${cur + 1} / ${D.length} 張：` +
+      (e.dataset === 'CARLA' ? `CARLA ${e.name}（模擬，設定角度 ${fmt(e.gt_pitch, 0)}°）` : `KITTI ${e.name}（真實道路）`);
+    document.getElementById('imgSrc').textContent = '來源：' + e.src.replace('/home/e114/KITTI_ROOT/', 'KITTI_ROOT/');
+    document.getElementById('curStatus').textContent = STATUS_TXT[m.s.status];
+    document.getElementById('editBar').hidden = !editing;
+    renderProgress();
     document.getElementById('rPitch').textContent = m.ok ? fmt(m.pitch) + '°' : '兩線平行';
     document.getElementById('rY').textContent = m.ok ? m.y.toFixed(1) + ' px' : '—';
     document.getElementById('rPct').textContent = m.ok ? m.pct.toFixed(2) + ' %（H = ' + e.H + '）' : '—';
@@ -162,7 +185,7 @@ function hit(p) {
 }
 cv.addEventListener('pointerdown', ev => {
   const h = hit(toImg(ev)); sel = h; drag = h;
-  if (h) cv.setPointerCapture(ev.pointerId);
+  if (h) { cv.setPointerCapture(ev.pointerId); editing = true; }
   draw();
 });
 cv.addEventListener('pointermove', ev => {
@@ -202,7 +225,11 @@ function showLoupe(ev, p, im) {
 }
 document.addEventListener('keydown', ev => {
   if (!document.getElementById('tab-measure').classList.contains('on') || ev.target.tagName === 'INPUT') return;
-  if (!sel) { if (ev.key === 'ArrowRight') nav(1); if (ev.key === 'ArrowLeft') nav(-1); return; }
+  if (!sel) {
+    if (ev.key === 'ArrowRight') nav(1); if (ev.key === 'ArrowLeft') nav(-1);
+    if (ev.key === '1') $('bOk').click(); if (ev.key === '2') $('bEdit').click(); if (ev.key === '3') $('bEx').click();
+    return;
+  }
   const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[ev.key];
   if (!d) { if (ev.key === 'Escape') { sel = null; draw(); } return; }
   ev.preventDefault();
@@ -210,21 +237,25 @@ document.addEventListener('keydown', ev => {
   t.lines[sel[0]][sel[1]][0] += d[0] * k; t.lines[sel[0]][sel[1]][1] += d[1] * k;
   t.status = 'adj'; setSt(e, t); draw(); renderList();
 });
-function nav(d) { cur = (cur + d + D.length) % D.length; sel = null; renderList(); draw(); }
+function nav(d) { cur = (cur + d + D.length) % D.length; sel = null; editing = false; renderList(); draw(); }
 
 // ---------- 按鈕 ----------
 const $ = id => document.getElementById(id);
 $('bPrev').onclick = () => nav(-1);
 $('bNext').onclick = () => nav(1);
-$('bOk').onclick = () => { const e = D[cur], t = st(e); t.status = 'ok'; setSt(e, t); nav(1); };
-$('bEx').onclick = () => { const e = D[cur], t = st(e); t.status = t.status === 'ex' ? 'adj' : 'ex'; setSt(e, t); renderList(); draw(); };
+const confirmCur = () => { const e = D[cur], t = st(e); t.status = 'ok'; setSt(e, t); goNext(); };
+$('bOk').onclick = confirmCur;
+$('bDone').onclick = confirmCur;
+$('bEdit').onclick = () => { editing = true; draw(); };
+$('bEx').onclick = () => { const e = D[cur], t = st(e); t.status = 'ex'; setSt(e, t); goNext(); };
 $('bReset').onclick = () => { delete S[D[cur].id]; save(); sel = null; renderList(); draw(); };
+$('showH').onchange = ev => { showH = ev.target.checked; draw(); };
 $('bPng').onclick = () => {
   const e = D[cur];
   getImg(e, im => {
     const pad = 70, c = document.createElement('canvas'); c.width = e.W; c.height = e.H + pad;
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    const m = drawScene(x, e, im, {noHandles: false});
+    const m = drawScene(x, e, im, {noHandles: true, full: true});
     caption(x, e, m, e.H + 8);
     dl(c.toDataURL('image/png'), `horizon_${e.id}.png`);
   });

@@ -34,15 +34,22 @@ const shots = process.argv[2] || '/tmp';
   // 還原
   await page.click('#bReset');
   assert.equal(await page.textContent('#rPitch'), p0, 'reset restores auto');
-  // 數值輸入
+  // 數值輸入（在「進階」摺疊區內）
+  await page.click('details.card summary');
   await page.fill('#coords input >> nth=0', '10'); await page.dispatchEvent('#coords input >> nth=0', 'change');
   await page.click('#bReset');
   // 切到 KITTI 並排除一張
   await page.click('.item >> nth=5');
-  await page.click('#bEx');
+  await page.click('#bEx');   // 排除後自動跳到下一張未看的
   assert((await page.textContent('#list')).includes('排除'));
+  assert((await page.textContent('#progTxt')).includes('排除 1'));
+  await page.click('#bOk');   // 確認後自動跳下一張
+  assert((await page.textContent('#progTxt')).includes('確認 1'));
+  await page.click('#bEdit');
+  assert(await page.isVisible('#editBar'), 'edit bar shows');
+  await page.check('#showH');
   await page.screenshot({path: path.join(shots, 'hvp_3_measure.png'), fullPage: true});
-  await page.click('#bEx');
+  await page.evaluate(() => localStorage.clear());
   // 確認持久化
   await page.reload();
   await page.click('nav.tabs button[data-tab=compare]');
