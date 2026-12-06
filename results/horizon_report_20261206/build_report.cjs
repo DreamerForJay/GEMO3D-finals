@@ -111,13 +111,13 @@ s = slide('本週進度',
   '這週主要做兩件事。' +
   `第一件是郭老師上次建議的快速驗證：拿學姊 CARLA 的影像跟 KITTI 平坦路面的影像，看地平線高度差多少。學姊的影像我全部 ${SA.n} 張都量了，KITTI 挑了 ${KA.n} 張平坦的直路。` +
   `結果先講，兩邊只差 ${Math.abs(DIFFPX).toFixed(1)} 個像素，大概 ${Math.abs(DIFF).toFixed(2)} 度，基本上差不多，等一下會一頁一頁說明。` +
-  '第二件是張一超老師給我看的國科會計畫書，表 14 那邊要放 GEMO3D 在 KITTI 的結果。之前的 KITTI 數字是舊的、設定沒有對齊，所以我先把同樣設定重新跑 KITTI 的程式準備好了，還沒有跑，這個之後再跟老師報告。');
+  '第二件是張英超老師給我看的國科會計畫書，表 14 那邊要放 GEMO3D 在 KITTI 的結果。之前的 KITTI 數字是舊的、設定沒有對齊，所以我先把同樣設定重新跑 KITTI 的程式準備好了，還沒有跑，這個之後再跟老師報告。');
 text(s, paras([
   {t: '一、郭老師的建議：學姊 CARLA 影像 vs. KITTI 平坦路面的地平線高度', o: {bold: true, fontSize: 22}},
   {t: `量了學姊 CARLA 全部 ${SA.n} 張、KITTI ${KA.n} 張平坦直路`, o: {fontSize: 19, bullet: {indent: 18}}},
   {t: `結果：兩邊只差 **${Math.abs(DIFFPX).toFixed(1)} px（${sg(DIFF)}°）**，屬於「差不多」`, o: {fontSize: 19, bullet: {indent: 18}}},
   {t: ' ', o: {fontSize: 12}},
-  {t: '二、張一超老師的國科會計畫書：表 14 的 KITTI 結果', o: {bold: true, fontSize: 22}},
+  {t: '二、張英超老師的國科會計畫書：表 14 的 KITTI 結果', o: {bold: true, fontSize: 22}},
   {t: '舊的 KITTI 數字設定沒對齊，已準備同設定重新推論的程式', o: {fontSize: 19, bullet: {indent: 18}}},
   {t: '還沒執行，之後再報告', o: {fontSize: 19, bullet: {indent: 18}}},
 ]), M + 0.3, TOP + 0.35, CW - 0.6, 4.8, {paraSpaceAfter: 12});
@@ -299,7 +299,7 @@ box(s, [{t: '限制', o: {bold: true, fontSize: 18}},
 // 14 下一步
 s = slide('下一步',
   '接下來照郭老師的判斷，不再花時間在固定角度上，改查別的原因。' +
-  '第一個是用同樣的設定重新跑 KITTI，這個跟張一超老師的國科會計畫書表 14 也是同一件事，程式已經準備好了。' +
+  '第一個是用同樣的設定重新跑 KITTI，這個跟張英超老師的國科會計畫書表 14 也是同一件事，程式已經準備好了。' +
   '第二個是 KITTI 張跟張之間的晃動，可以接俊祥的車道線坡度方法，一張一張估角度，再接到 GEMO3D。' +
   '第三個是把這 13 張人工確認完，然後再多加一些 KITTI 其他天的影像。');
 bullets(s, [
