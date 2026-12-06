@@ -12,6 +12,7 @@
 - CARLA −10～+10° 五張只用來驗證量法（最大誤差 0.109°），不是比較對象。
 - make_horizon_report_figures.py 重畫 7 張圖（概念、量法、驗證、影像對照、地平線比較、KITTI 每張角度、距離誤差）；舊 fig_carla_vs_kitti.png 刪除。build_report.cjs 改為 13 頁（名詞頁說明 v 是像素位置不是距離、H=375、v/H；比較對象頁；KITTI 每張標角度；逐張表含與學姊差），講稿.md 同步產生。
 - 限制：全部為自動偵測，KITTI 尚未逐張人工確認；KITTI 只有 13 張、同一組 calib。PPT 經 LibreOffice 轉圖檢查與 validate.py 通過，未在 PowerPoint 實機開啟。
+- 雲端（2026-12-06）：使用者手動拖放上傳至 Drive EXPPT 資料夾（https://drive.google.com/drive/u/0/folders/18nN7VrXAh2G4HcUG7IGNb2jQpB2FHqDG），檔名 GEMO3D_1206_地平線報告.pptx。回讀 Drive 詳細資料：大小 7.6 MB、位置 EXPPT、擁有者為使用者；本機 7,936,591 bytes（7.57 MiB），SHA-256 68d8a0eb8fce191817625a6f7dc1a92e26d8ab64e14b63a3c3df48e058122ce1，對應 commit 09e36aa。僅遠端大小（四捨五入）相符，未做遠端 checksum 驗證；分享範圍沿用資料夾原設定，未更動。講稿.md 未上傳。
 - 重建：`python make_horizon_report_figures.py`（mono3d 環境），再 `NODE_PATH=<pptxgenjs node_modules> node results/horizon_report_20261206/build_report.cjs`。
 
 ## 2026-12-06 互動工具展示與18張影像重算
