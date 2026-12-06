@@ -76,7 +76,7 @@ canvas.chart{width:100%;background:#fff;display:block}
       <div class="step"><span class="n">1</span><div>平直道路上的兩條車道線，在真實世界裡是<b>平行</b>的。</div></div>
       <div class="step"><span class="n">2</span><div>拍成照片後，它們會在遠方<b>交會於一點</b>，這個點叫<b>滅點</b>（★）。</div></div>
       <div class="step"><span class="n">3</span><div>滅點所在的高度就是<b style="color:var(--green)">地平線</b>。</div></div>
-      <div class="step"><span class="n">4</span><div>拿地平線和<b style="color:#888">影像光心高度 cy</b>（相機正前方在影像中的位置）比較：<br>
+      <div class="step"><span class="n">4</span><div>拿地平線和<b style="color:#b620e0">影像光心高度 cy</b>（相機正前方在影像中的位置）比較：<br>
         地平線比光心低 → 相機<b>往上抬</b>（pitch &gt; 0）；地平線比光心高 → 相機<b>往下俯</b>（pitch &lt; 0）。<br>
         公式：<code>pitch = atan((地平線Y − cy) / fy)</code>，fy 是焦距（像素）。</div></div>
       <div class="warn">只適用於<b>平坦、筆直</b>的路段。彎道、上下坡，或車輛煞車造成車身前傾時，量到的角度會包含這些干擾。所以 KITTI 要取多張影像平均。</div>
@@ -92,11 +92,11 @@ canvas.chart{width:100%;background:#fff;display:block}
         <circle cx="105" cy="259.5" r="7" fill="#1f6fd1"/><circle cx="190" cy="183" r="7" fill="#1f6fd1"/>
         <circle cx="415" cy="259.5" r="7" fill="#d23c3c"/><circle cx="330" cy="183" r="7" fill="#d23c3c"/>
         <line x1="0" y1="120" x2="520" y2="120" stroke="#1e9e4a" stroke-width="3"/>
-        <line x1="0" y1="150" x2="520" y2="150" stroke="#888" stroke-width="2" stroke-dasharray="6 5"/>
+        <line x1="0" y1="150" x2="520" y2="150" stroke="#b620e0" stroke-width="3" stroke-dasharray="6 5"/>
         <text x="260" y="112" font-size="26" text-anchor="middle">★</text>
         <text x="275" y="100" font-size="14" fill="#333">滅點</text>
         <text x="8" y="114" font-size="14" fill="#1e9e4a">地平線</text>
-        <text x="8" y="166" font-size="14" fill="#666">光心高度 cy</text>
+        <text x="8" y="166" font-size="14" fill="#b620e0">光心高度 cy</text>
         <text x="345" y="140" font-size="13" fill="#333">地平線在光心上方</text>
         <text x="345" y="158" font-size="13" fill="#333">→ 相機略往下俯</text>
         <text x="60" y="230" font-size="13" fill="#1f6fd1">左線（藍）</text>
@@ -126,7 +126,7 @@ canvas.chart{width:100%;background:#fff;display:block}
         <span><i style="border-color:var(--blue)"></i>左線</span>
         <span><i style="border-color:var(--red)"></i>右線</span>
         <span><i style="border-color:var(--green)"></i>量到的地平線</span>
-        <span><i style="border-color:#999;border-top-style:dashed"></i>光心高度 cy</span>
+        <span><i style="border-color:#b620e0;border-top-style:dashed"></i>光心高度 cy</span>
         <span id="lgGt"><i style="border-color:var(--orange);border-top-style:dotted"></i>CARLA 真值地平線</span>
       </div>
       <div class="toolbar">

@@ -155,7 +155,7 @@ def make_figures(items):
     for ax, e in zip(axs, [c0, rep]):
         im = cv2.imread(str(OUT / e['img']))[:, :, ::-1]
         ax.imshow(im); ax.set_xticks([]); ax.set_yticks([])
-        ax.axhline(e['cy'], color='0.6', ls='--', lw=1.2)
+        ax.axhline(e['cy'], color='#b620e0', ls='--', lw=2)
         ax.axhline(e['y'], color='#1e9e4a', lw=2.2)
         for l, c in zip(e['auto_lines'], ['#1f6fd1', '#d23c3c']):
             far = max(l, key=lambda q: q[1])

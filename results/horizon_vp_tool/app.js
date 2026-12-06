@@ -2,7 +2,7 @@
 'use strict';
 const D = window.HVP_DATA;
 const KEY = 'gemo3d_hvp_v1';
-const COL = {L: '#1f6fd1', R: '#d23c3c', H: '#1e9e4a', GT: '#e08a1e', CY: '#999'};
+const COL = {L: '#1f6fd1', R: '#d23c3c', H: '#1e9e4a', GT: '#e08a1e', CY: '#b620e0'};
 let S = load();           // {id: {lines, status}}
 let cur = 0, imgs = {}, sel = null, drag = null;
 
@@ -73,7 +73,7 @@ function drawScene(c, e, im, opt = {}) {
   const m = measure(e), s = m.s;
   c.drawImage(im, 0, 0);
   const W = e.W, lw = opt.lw || 2.5;
-  c.lineWidth = 1.5; c.setLineDash([8, 6]); c.strokeStyle = COL.CY;
+  c.lineWidth = 2.5; c.setLineDash([10, 6]); c.strokeStyle = COL.CY;
   c.beginPath(); c.moveTo(0, e.cy); c.lineTo(W, e.cy); c.stroke();
   if (e.gt_pitch != null) {
     const gy = e.cy + e.fy * Math.tan(e.gt_pitch * Math.PI / 180);
@@ -234,7 +234,7 @@ function caption(x, e, m, y0) {
   const t1 = `${e.dataset} ${e.name}　pitch ${m.ok ? fmt(m.pitch) : '—'}°　地平線 Y ${m.ok ? m.y.toFixed(1) : '—'} px（${m.ok ? m.pct.toFixed(2) : '—'} %）`;
   x.fillText(t1, 10, y0 + 24);
   x.font = '16px "Noto Sans CJK TC",sans-serif'; x.fillStyle = '#667085';
-  x.fillText(`cy=${e.cy.toFixed(1)}  fy=${e.fy.toFixed(1)}` + (e.gt_pitch != null ? `　CARLA 真值 ${fmt(e.gt_pitch, 1)}°，誤差 ${fmt(m.err)}°` : '') + '　綠＝地平線　灰虛＝光心高度', 10, y0 + 50);
+  x.fillText(`cy=${e.cy.toFixed(1)}  fy=${e.fy.toFixed(1)}` + (e.gt_pitch != null ? `　CARLA 真值 ${fmt(e.gt_pitch, 1)}°，誤差 ${fmt(m.err)}°` : '') + '　綠＝地平線　紫虛＝光心高度', 10, y0 + 50);
 }
 function dl(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
 
