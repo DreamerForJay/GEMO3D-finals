@@ -1,4 +1,13 @@
-## 2026-12-06 KITTI 新推論執行包（尚未執行）
+## 2026-12-06 KITTI 新推論已在本機執行（AP 幾乎為 0）
+
+做了什麼：在本機（RTX 3060）用 GEMO3D（~/Documents/GEMO3D，commit 9fb7558）依 kitti_new_inference/run_kitti_val.sh 的參數跑完 KITTI val，不使用 GT。先 5 張冒煙測試，再全量；3769 張（val.txt 3770 行含 1 空行）全部完成，19319 筆預測，無報錯。以 ~/eval_kitti 的 evaluate_object 評估。
+結果（Car，R40，IoU 0.7，summarize_ap.py）：AP3D Easy/Mod/Hard = 0.01/0.01/0.01；APBEV = 0.02/0.01/0.01（%）。數值原樣，未調參、未篩除。
+診斷（diagnose_depth.py，只診斷）：預測以影像水平位置配最近 GT Car，13138 筆配上（GT Car 共 14385）；預測 z 約為 GT 的 1.57 倍（中位數），中位 |dz| 13.2 m、|dx| 2.06 m，z 相關係數 0.81。深度尺度整體偏大，原因（height_m 1.52／固定尺寸／CARLA 補償模型套到 KITTI 相機高約 1.65 m）僅為推測，未驗證。
+與腳本的差異（實際執行版 results/kitti_new_20261206_1023/run_as_executed.sh）：(1) GEMO_DIR 用 ~/Documents/GEMO3D，~/Desktop/GEMO3D 不存在；(2) conda 環境 gemo3d 不存在，改用 mono3d（torch 2.6.0+cu124）；(3) YOLO 用 ~/Desktop/mono3d/yolo11n.pt，EgoNet 權重用 ~/Desktop/mono3d/weights/egonet（HC.pth／L.pth，sha256 見 weights_sha256.txt）；(4) 腳本的 eval 呼叫 `$EVAL_BIN label_2 pred` 與本機 eval_kitti 用法不符，實際為 results/<name>/data 軟連結後執行 `./evaluate_object <name> val`（lists/val.txt 與 ImageSets/val.txt 相同）。repo 內的 run_kitti_val.sh 尚未修正。
+限制：這台不是原先說的「實驗室伺服器」流程；只跑一次；未探究 AP 近 0 的原因；補償模型為 14_1.65_skoda_superb.pkl（未核對其訓練設定）；不能與歷史 MAE 12.8753 m 直接比較。計畫書表14 尚未更新。
+檔案：results/kitti_new_20261206_1023/（ap_summary.txt、car_detection*.txt、run.log、run_as_executed.sh、git_commit.txt、weights_sha256.txt、pip_freeze.txt、nvidia_smi.txt、diagnose_depth.py＋輸出）。完整預測 pred/ 與 pred_meta.csv 留在 ~/eval_kitti/build/results/kitti_new_20261206_1023/，未入庫、未上傳雲端。
+
+## 2026-12-06 KITTI 新推論執行包（腳本說明；執行結果見上一節）
 
 新增 kitti_new_inference/：run_kitti_val.sh（現行 GEMO3D 在 KITTI val 重新推論，固定 sedan 尺寸、Rank-1 補償、tight-fit，不使用 GT）、summarize_ap.py（讀官方評估輸出算 AP3D／APBEV R40）、README.md。**尚未在伺服器執行，無任何新數字**；腳本也未在撰寫端實測。歷史 MAE 12.8753 m 仍為設定未對齊的舊結果。用途：國科會計畫書 GRADE3D 2.8.6 表14 的 KITTI 列。
 

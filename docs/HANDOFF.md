@@ -1,5 +1,9 @@
 # AI 協作交接
 
+## 2026-12-06 KITTI 新推論已執行（AP≈0）
+
+詳見 RESULTS.md 最上節與 results/kitti_new_20261206_1023/。AP3D／APBEV 皆約 0.01–0.02%，預測深度約為 GT 的 1.57 倍。下一步（未做）：查尺度偏差來源（height_m 1.52 vs KITTI 約 1.65 m、固定尺寸、補償模型 14_1.65_skoda_superb 是否適用）；修正 run_kitti_val.sh 的 eval 呼叫與路徑（見 RESULTS.md）；結果穩定前不要填入計畫書表14。pred/ 未入庫。
+
 ## 2026-12-06 1206 報告改版：依郭老師建議比較學姊 CARLA 與 KITTI 地平線
 
 依使用者要求與會議紀錄（郭老師：比較學姊 CARLA 影像與 KITTI 平坦路面的地平線高度；差很多→俯仰角是誤差來源，差不多→轉查其他來源），重寫 results/horizon_report_20261206/。

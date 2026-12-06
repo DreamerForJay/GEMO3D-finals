@@ -1,0 +1,2 @@
+3769 preds 19319 GT cars 14385 matched 13138
+median z ratio 1.5706112764032434 median|dz| 13.2 median|dx| 2.06 corr z 0.8131219980135241
