@@ -54,6 +54,8 @@ nvidia-smi > "$OUT/nvidia_smi.txt" || true
 sha256sum "$YOLO_W" "$COMP_MODEL" "$EGONET_W"/*.pth > "$OUT/weights_sha256.txt"
 cp "$0" "$OUT/run_kitti_val.sh"
 
+# TIGHTFIT=0 關閉位置最佳化（KITTI 無 meta 地面平面時，自由 tight-fit 會把深度推遠，見 ../RESULTS.md）
+if [ "${TIGHTFIT:-1}" = 1 ]; then TF_ARGS=(--tightfit --tightfit_max_nfev 15 --tightfit_k 50); else TF_ARGS=(--tightfit_k 50); fi
 # 推論：固定 sedan 尺寸、Rank-1 補償、tight-fit；不使用 GT。--height_m 是「車輛高度 H」（z_est = fy·H/框高），不是相機高度。
 "$PY" gemo3d.py \
   --kitti_root "$KITTI_ROOT" --split val --out_dir "$OUT" \
@@ -61,7 +63,7 @@ cp "$0" "$OUT/run_kitti_val.sh"
   --dims_source fixed --fixed_dims_hwl 1.52,1.64,3.86 --height_m 1.52 \
   --force_veh_type sedan --vt_comp_pkl_map "compact=-,sedan=$COMP_MODEL,suv=-,van=-" \
   --proj_center_source pred_reproj_geom_x --proj_refine_iters 3 \
-  --tightfit --tightfit_max_nfev 15 --tightfit_k 50 \
+  "${TF_ARGS[@]}" \
   --conf 0.25 --imgsz 1280 --device cuda:0 --half \
   --pred_meta_csv "$OUT/pred_meta.csv" 2>&1 | tee "$OUT/infer.log"
 echo INFERENCE_DONE

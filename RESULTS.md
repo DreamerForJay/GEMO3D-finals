@@ -1,3 +1,7 @@
+## 2026-12-13 會議後實驗腳本（尚未在實機執行）
+
+新增 experiments_1213/（KITTI 坡度分佈、爬坡隊車道線地平線、反應時間上界）與 run_kitti_val.sh 的 TIGHTFIT=0 開關。本機僅驗證：語法、光達路面擬合的合成點雲測試（設定 0/0、0.5/3.0、−1/−1° 可還原）、反應時間公式。沒有任何新的 KITTI 結果。俯仰數據複核：13 張 KITTI 平均 −0.022°、標準差 0.275°、範圍 −0.516～+0.276°；學姊 776 張平均 −0.039°。圖上 ±0.6° 是單張散布與座標範圍，表格是平均值，兩者沒有數量級錯誤。
+
 ## 2026-12-06 KITTI 深度放大的真正階段：tight-fit（非補償）
 
 重新拆解 kitti_new_20261206_1059（Rank-1）既有預測，不重跑推論。GEMO3D pipeline.py 中 z_pre_fb 是在「補償＋tight-fit」之後才記錄，先前 diagnose_stages.py 標成「補償後」會誤導。新腳本 kitti_new_inference/diagnose_stage_split.py 把補償單獨算（z_est − comp_init）：
