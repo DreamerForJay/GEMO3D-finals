@@ -2,3 +2,6 @@ __pycache__/
 benchmark_dataset/
 benchmark_output/
 *.zip
+
+# 國科會計畫書（公開 repo，不入庫，只留本機）
+results/proposal_20261213/

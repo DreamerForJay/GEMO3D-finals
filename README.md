@@ -43,6 +43,7 @@
 - [實驗結果與雲端上傳紀錄](RESULTS.md)
 - [成果壓縮檔（Google Drive，需要授權）](https://drive.google.com/file/d/1pZv85YbiBR9JTaJ24XN0BopSRfpYNidn/view?usp=drivesdk)
 - [AI 工作規則](AGENTS.md) · [目前狀態與待辦交接](docs/HANDOFF.md)
+- 2026-12-13：KITTI 路面角度／爬坡隊車道線（LIMES）分析 → [kitti_lane_slope/](kitti_lane_slope/README.md)；1213 報告 → results/report_20261213/
 
 2026-11-15：A 完成 CARLA 連續影片；B 僅完成 KITTI 非連續樣本展示；C 依使用者要求跳過；D 已有 RTX 3060 計時。詳細限制以 RESULTS.md 為準。每次實質更動後須更新結果與交接文件並同步 GitHub。
 

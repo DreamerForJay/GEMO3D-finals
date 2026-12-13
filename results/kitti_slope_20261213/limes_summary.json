@@ -1,0 +1,93 @@
+{
+ "images": 7481,
+ "funnel": {
+  "has_ego_pair": 4688,
+  "nearfield_estimate": 4521,
+  "quality_ok": 3401,
+  "profile_output": 3400
+ },
+ "status_counts": {
+  "no_anchor": 4080,
+  "measured": 3401
+ },
+ "theta0_quality_ok": {
+  "n": 3401,
+  "mean": -0.05118720082328727,
+  "std": 0.41973542677870723,
+  "min": -0.99723,
+  "max": 0.99673,
+  "p5": -0.70531,
+  "p50": -0.07972,
+  "p95": 0.75683,
+  "frac_abs_gt_0p5": 0.24551602469861805,
+  "frac_abs_gt_1": 0.0
+ },
+ "theta0_raw_abs_lt5": {
+  "n": 4432,
+  "mean": 0.0279397630866426,
+  "std": 0.9767007410870551,
+  "min": -4.77354,
+  "max": 4.8671,
+  "p5": -1.414829,
+  "p50": -0.05593,
+  "p95": 1.5582089999999995,
+  "frac_abs_gt_0p5": 0.39981949458483756,
+  "frac_abs_gt_1": 0.1953971119133574
+ },
+ "grade_change_output": {
+  "n": 3400,
+  "mean": -0.049065952941176466,
+  "std": 0.35326099113485404,
+  "min": -8.86133,
+  "max": 4.8438,
+  "p5": -0.396153,
+  "p50": -0.013345,
+  "p95": 0.228022,
+  "frac_abs_gt_0p5": 0.03823529411764706,
+  "frac_abs_gt_1": 0.007941176470588234
+ },
+ "sec_per_image_median": 0.186,
+ "vs_label": {
+  "n": 2570,
+  "corr": 0.5543903955832737,
+  "diff_mean": -0.13999424902723734,
+  "diff_std": 0.44466771640098246,
+  "diff_robust_sigma": 0.34735835399999987
+ },
+ "worst_candidates": 1151,
+ "picked_worst": "003853",
+ "picked_row": {
+  "image": "003853",
+  "W": 1238.0,
+  "H": 374.0,
+  "fx": 718.3351,
+  "fy": 718.3351,
+  "cx": 600.3891,
+  "cy": 181.5122,
+  "n_lanes": 3.0,
+  "has_pair": 1.0,
+  "ego_guard": "ok",
+  "nf_theta0_deg": 0.97893,
+  "nf_quality_ok": 1.0,
+  "nf_width_m": 2.83595,
+  "nf_n_points": 40.0,
+  "w_real_status": "measured",
+  "scale_check": "ok",
+  "output": 1.0,
+  "z_min": 8.78837,
+  "z_max": 19.87816,
+  "widening_cut_m": 29.77007,
+  "pitch_near_deg": 0.94109,
+  "pitch_far_deg": 0.76855,
+  "grade_change_deg": -0.17254,
+  "height_far_rel_m": 0.31402,
+  "near_vp_v": 169.23789,
+  "far_vp_v": 171.87608,
+  "sec": 0.196,
+  "z_far": 55.5,
+  "x_far": -0.3,
+  "e_far_m": 1.19,
+  "a_img_deg": 1.2283,
+  "abs_a": 1.2283
+ }
+}

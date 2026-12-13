@@ -1,3 +1,18 @@
+## 2026-12-13 1213 會議改善：角度數量級、爬坡隊車道線跑完整 KITTI、誤差補償與反應時間、計畫書修改
+
+依 12/13 會議（郭老師、張老師）要求完成，報告在 results/report_20261213/（GEMO3D_1213_進度報告.pptx 12 頁＋講稿.md），數據在 results/kitti_slope_20261213/，程式在 kitti_lane_slope/（說明見其 README）。
+
+- **角度數量級（郭）**：angle_consistency.py 用同一公式 θ=atan((v−c_y)/f_y) 從像素重算並與 CSV 比對一致。學姊 CARLA 776 張平均 −0.04°、標準差 0.06°、範圍 −0.33～+0.18°；KITTI 13 張平均 −0.02°、標準差 0.28°、範圍 −0.52～+0.28°。表格是平均、圖右軸是每張的範圍，沒有算錯；fig_angle_consistency.png 直接標平均／標準差／範圍。
+- **爬坡隊車道線（張）**：改用 White-Whale-0808/lane-width-road-elevation（cf831bb，裝在 ~/Documents/ext，不入庫）的 LIMES（CLRNet＋自車道對選擇＋近場寬度校正）跑 KITTI 訓練集全部 7481 張（run_limes_kitti.py；KITTI 影像先平移使主點置中再縮放到 512×1024，f 同比例縮放，相機高 1.65 m；RTX 3060 每張約 0.19 s，共 23 分鐘）。漏斗：有自車道左右一對 4688（63%）→ 近場估得 θ0 4521 → 通過品質檢查 3401（45%）→ 輸出坡度剖面 3400。θ0（通過者）平均 −0.05°、標準差 0.42°、25% 超過 ±0.5°。
+- **全資料集坡度統計（張）**：kitti_label_elevation.py 用 KITTI 3D 標註（車底 y、Car/Van/Truck、截斷≤0.3、遮擋≤1、5–70 m）算每台車「車底相對相機正下方水平面的高低差 e=1.65−y」與等效角 atan(e/z)。5077 張（≥2 台車）每張等效角標準差 0.62°，41% 超過 ±0.5°、9% 超過 ±1°、1% 超過 ±2°，最大約 3.1°。與 LIMES θ0 比較（2570 張）：相關 0.55，差的穩健標準差 0.35°。
+- **動機圖（張）**：analyze_limes.py 依「LIMES 有輸出、自車道寬 2.8–4.0 m、同車道（|x|<4 m）25 m 外最遠一台車」排序；前幾名右側多是路緣（KITTI 市區右側常無標線），逐張目視排除後以 `--pick 003853` 選定：兩側皆為標線，同車道 56 m 的車車底高 +1.19 m，前方地平線與 c_y 差 15 px（+1.23°）；LIMES 近場 θ0 = +0.98°（同向，落差大部分為車身俯仰，前方坡度約 0.25°）；若假設平地，該車會被估成約 199 m。輸出 fig_motivation_worst.png／fig_motivation_combined.png／fig_kitti_distribution.png、worst_cases.csv。
+- **誤差補償與反應時間（郭）**：error_budget.py（接地點模型 z_est=h/tan(atan(h/Z)−Δθ)）。0.3° 在 50 m 估計誤差 +9.4 m（估 50 m 實為 43.1 m）。以 KITTI 標註等效角當「不補償」誤差，50 m 處誤差中位 9.6 m、95 百分位 52.1 m；若每幀量到角度再反算，角度量測誤差 0.05°／0.1°／0.2°／0.35°（目前 LIMES vs 標註）→ 中位 0.9／1.8／3.6／6.0 m。反應上界 t_sys ≤ (Z_true − v²/2a)/v − 1.5 s（a=6 m/s²）：36 km/h、0.3° → 1.98 s；36 km/h、1.21°（p95）→ 0.71 s；70 km/h 0.3° 以上來不及。
+- **計畫書修改（張）**：results/proposal_20261213/（本機，**未入庫**，見下）。build_fig1.cjs 用 PowerPoint 原生圖形重畫系統架構圖（GRADE3D_fig1_architecture.pptx 可編輯，下標正規）；edit_proposal.py 以 v2 docx 產生 v3：刪表 1、表 3（改寫進內文）、貢獻與 Rank-1 理由改成段落、兩個虛擬碼表格改成無行號無外框的 6 行演算法、1.1 節新增 KITTI 實測動機段落與新圖 1，全文重新編號為圖 1–20、表 1–10（LibreOffice 轉 PDF 23 頁，檢查編號連續）。
+- **重建**：`P=~/Documents/ext/limes-venv/bin/python`；`$P kitti_lane_slope/run_limes_kitti.py`（約 23 分）→ `$P kitti_lane_slope/kitti_label_elevation.py` → `$P kitti_lane_slope/angle_consistency.py` → `$P kitti_lane_slope/error_budget.py` → `$P kitti_lane_slope/analyze_limes.py --limes ~/Documents/ext/lane-width-road-elevation --kitti ~/KITTI_ROOT/training --pick 003853` → `cd results/report_20261213 && NODE_PATH=<pptxgenjs> node build_report.cjs`。PPT 經 validate.py 與 LibreOffice 轉圖檢查，未在 PowerPoint 實機開啟。
+- **限制**：LIMES 用 CLRNet 公開 CULane 權重，只輸出到 20 m，遠處被畫成平的（grade_change≈0），θ0 品質門檻拒絕 |θ0|>1°，分布被截在 ±1°；爬坡隊微調權重 ft_B_full_ep10 需向作者索取。標註等效角含車底高度與 3D 標註本身誤差（約 ±0.1 m，近距離換成角度時放大），且混合了相機俯仰與路面坡度。補償與反應時間是用量測誤差分布做的模擬，尚未接到 GEMO3D 重跑；反應時間為簡化煞車模型。KITTI 物件資料為非連續影像，不是行車時序。計畫書文字仍需學生自行通讀；原圖 9、10（新圖 10、11）圖中下標為純文字，原始繪圖檔未找到。
+- **計畫書不入庫**：GitHub repo 為公開，計畫書 docx 及其內文產生腳本（results/proposal_20261213/）加入 .gitignore，只留在本機，待使用者決定。
+- **與 experiments_1213/（另一台電腦同日推送，尚未實跑）的關係**：其中 B（坡度分佈）、C（爬坡隊車道線地平線）、D（反應時間）本節已在本機實跑完成（D 假設減速度 7 m/s² 得 2.09 s，本節用 6 m/s² 得 1.98 s，差異只在假設）；A（TIGHTFIT=0 的 KITTI AP 重跑）未做，仍待執行。
+
 ## 2026-12-13 會議後實驗腳本（尚未在實機執行）
 
 新增 experiments_1213/（KITTI 坡度分佈、爬坡隊車道線地平線、反應時間上界）與 run_kitti_val.sh 的 TIGHTFIT=0 開關。本機僅驗證：語法、光達路面擬合的合成點雲測試（設定 0/0、0.5/3.0、−1/−1° 可還原）、反應時間公式。沒有任何新的 KITTI 結果。俯仰數據複核：13 張 KITTI 平均 −0.022°、標準差 0.275°、範圍 −0.516～+0.276°；學姊 776 張平均 −0.039°。圖上 ±0.6° 是單張散布與座標範圍，表格是平均值，兩者沒有數量級錯誤。

@@ -1,5 +1,12 @@
 # AI 協作交接
 
+## 2026-12-13 1213 會議改善完成（詳見 RESULTS.md 最上節）
+
+- 完成：角度數量級查核（沒算錯，平均 vs 每張範圍）；爬坡隊 LIMES 跑完 KITTI 7481 張（3401 張通過）；3D 標註全資料集坡度統計（每張 0.62°、9% 超過 ±1°）；動機圖 003853；誤差補償模擬與反應時間上界；計畫書 v3（本機 results/proposal_20261213/，已 gitignore）；1213 報告 12 頁＋講稿。
+- 另一台電腦同日推送的 experiments_1213/：B、C、D 已由本節實跑取代；A（TIGHTFIT=0 KITTI AP 重跑）仍待執行，是 GEMO3D 在 KITTI AP≈0 的優先項目。
+- 未完成／下一步：(0) 跑 experiments_1213 A；(1) 向爬坡隊索取微調權重 ft_B_full_ep10，量到 45 m 的遠處坡度後重跑 run_limes_kitti.py；(2) 把逐幀角度接進 GEMO3D 做實際補償，在 KITTI 算補償前後距離誤差（目前只是模擬）；(3) 計畫書由學生通讀並重畫新圖 10、11 的純文字下標；(4) 1213 報告與 1206 第二版都需使用者自行上傳 Drive EXPPT（沿用原分享範圍）。
+- 環境：~/Documents/ext/{lane-width-road-elevation,CLRNet,limes-venv}；CLRNet 權重 culane_dla34.pth 不入庫。磁碟 / 剩約 8 GB，勿把影像大量寫到硬碟。
+
 ## 2026-12-06 KITTI 深度放大的真正階段：tight-fit（非補償）
 
 重新拆解 kitti_new_20261206_1059（Rank-1）既有預測，不重跑推論。GEMO3D pipeline.py 中 z_pre_fb 是在「補償＋tight-fit」之後才記錄，先前 diagnose_stages.py 標成「補償後」會誤導。新腳本 kitti_new_inference/diagnose_stage_split.py 把補償單獨算（z_est − comp_init）：
