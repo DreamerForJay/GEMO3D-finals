@@ -6,7 +6,7 @@
 #   3. 補償模型：原腳本預設的 14_1.65_skoda_superb.pkl 其實是「舊版加法補償 (angle_depth_error_additive_legacy)」，
 #      不是 Rank-1 比例模型；現在預設找 *rank_ratio*.pkl，找不到就停止（要用舊模型須明講 ALLOW_LEGACY=1）。
 # 用法： bash run_kitti_val.sh 2>&1 | tee run.log
-# 可用環境變數覆寫： GEMO_DIR KITTI_ROOT PY YOLO_W EGONET_W COMP_MODEL EVAL_DIR ALLOW_LEGACY=1 TAG=名稱
+# 可用環境變數覆寫： GEMO_DIR KITTI_ROOT PY YOLO_W EGONET_W COMP_MODEL EVAL_DIR ALLOW_LEGACY=1 TAG=名稱 TIGHTFIT=0 FIXED_GROUND_Y=1.65
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 
@@ -64,6 +64,7 @@ if [ "${TIGHTFIT:-1}" = 1 ]; then TF_ARGS=(--tightfit --tightfit_max_nfev 15 --t
   --force_veh_type sedan --vt_comp_pkl_map "compact=-,sedan=$COMP_MODEL,suv=-,van=-" \
   --proj_center_source pred_reproj_geom_x --proj_refine_iters 3 \
   "${TF_ARGS[@]}" \
+  ${FIXED_GROUND_Y:+--fixed_ground_y "$FIXED_GROUND_Y"} \
   --conf 0.25 --imgsz 1280 --device cuda:0 --half \
   --pred_meta_csv "$OUT/pred_meta.csv" 2>&1 | tee "$OUT/infer.log"
 echo INFERENCE_DONE
