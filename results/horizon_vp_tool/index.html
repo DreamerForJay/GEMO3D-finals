@@ -58,6 +58,11 @@ canvas.chart{width:100%;background:#fff;display:block}
 <header>
   <h1>滅點／地平線量測</h1>
   <span class="sub">比較 CARLA 模擬與 KITTI 真實影像的相機俯仰角（pitch）｜GEMO3D-finals</span>
+  <label style="margin-left:auto;font-size:14px">車道線來源
+    <select class="srcSel" onchange="setSrc(this.value)" style="font-size:14px;padding:3px 6px">
+      <option value="limes">爬坡隊 LIMES（自車道內側兩線）</option>
+      <option value="hough">舊版 Hough 自動偵測</option>
+    </select></label>
 </header>
 <nav class="tabs">
   <button data-tab="learn" class="on">① 這在量什麼？</button>
@@ -102,7 +107,7 @@ canvas.chart{width:100%;background:#fff;display:block}
         <text x="60" y="230" font-size="13" fill="#1f6fd1">左線（藍）</text>
         <text x="400" y="230" font-size="13" fill="#d23c3c">右線（紅）</text>
       </svg>
-      <p class="muted">每條線用 2 個控制點決定，一近一遠。工具已經<b>自動偵測</b>並畫好線，你只需要檢查線有沒有貼齊道路邊緣、車道線或護欄；沒貼齊就拖曳圓點修正。<br>
+      <p class="muted">每條線用 2 個控制點決定，一近一遠。預設線來源是<b>爬坡隊 LIMES</b>（CLRNet 抓車道線＋自車道左右一對的挑選與車寬檢查，取兩線下半段近場擬合成直線）；右上角可切回舊版 Hough。LIMES 沒抓到一對線的影像（CARLA ±5°、±10° 中的三張）會自動用 Hough。工具已經畫好線，你只需要檢查線有沒有貼齊道路邊緣、車道線或護欄；沒貼齊就拖曳圓點修正。<br>
       只要是<b>和道路方向平行</b>的直線（車道線、路緣、護欄底部、軌道）都可以用，它們都會交在同一個滅點。</p>
       <button class="btn pri" onclick="showTab('measure')">開始檢查 →</button>
     </div>
@@ -148,6 +153,8 @@ canvas.chart{width:100%;background:#fff;display:block}
           <span>地平線 Y</span><b id="rY">—</b>
           <span>佔影像高度</span><b id="rPct">—</b>
           <span>光心 cy／焦距 fy</span><b id="rK">—</b>
+          <span>車道線來源</span><b id="rSrc">—</b>
+          <span>LIMES 近場俯仰</span><b id="rTh">—</b>
           <span id="rGtL">CARLA 真值</span><b id="rGt">—</b>
         </div>
         <p class="muted" id="rSens"></p>

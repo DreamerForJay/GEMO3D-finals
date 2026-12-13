@@ -60,6 +60,7 @@ def lanes_for(limes, kitti, iid):
                            scale_tolerance=fit['scale_tolerance'], widening_cut=fit['widening_cut'],
                            max_depth_m=fit['max_depth_m'], samples_per_meter=lf['samples_per_meter'], method=pe['method'],
                            last_resort_lane_width=fit['last_resort_lane_width'], return_debug=True)
+    res['_nf'] = cal.last_estimate   # 近場寬度校正結果（theta0_deg、quality_ok）
     sx, sy = Wo / RESIZE[1], Ho / RESIZE[0]
     dx, dy = Wo / 2.0 - cx, Ho / 2.0 - cy
     out = []

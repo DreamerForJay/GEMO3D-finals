@@ -1,3 +1,9 @@
+## 2026-12-13（第二批）報告排版、工具改用爬坡隊車道線、未完成規格
+
+- 1213 報告改為 13 頁：原第 3 頁拆成「角度怎麼算（符號圖＋編號說明）」與「數量級（平均 vs 每一張）」；θ、z_est、Z_corr、t_sys、α 改為 PowerPoint 方程式（OMML，附純文字 fallback）；說明框改成項目符號／編號清單。新圖由 kitti_lane_slope/fig_angle_explain.py 產生（fig_angle_symbols.png、fig_angle_magnitude.png）。validate.py 通過，LibreOffice 7.3 轉圖可見方程式；未在 PowerPoint 實機開啟。
+- 地平線量測工具 results/horizon_vp_tool/ 新增「車道線來源」切換，預設爬坡隊 LIMES（kitti_lane_slope/tool_limes_lines.py：取自車道兩線下半段近場擬合直線，寫入 data.js 的 limes_lines／limes_theta0_deg），可切回舊版 Hough。KITTI 13 張 LIMES：−0.19° ± 0.70°；通過 LIMES 品質檢查的 9 張 +0.11° ± 0.35°（同 9 張 Hough +0.04° ± 0.19°），其 VP 角與 LIMES θ0 相差 ≤0.04°。002907、003450、005210 品質未過（⚠，角度隨擬合長度變動大）；舊版 Hough 在 002907／005210 左線抓到電車軌道。CARLA m10、m05、p10 LIMES 抓不到線對，自動用 Hough。auto_measurements.csv 仍為 Hough 版；尚未人工確認。
+- 未完成項目規格：docs/SPEC_1213_TODO.md（T1–T7）。
+
 ## 2026-12-13 1213 會議改善：角度數量級、爬坡隊車道線跑完整 KITTI、誤差補償與反應時間、計畫書修改
 
 依 12/13 會議（郭老師、張老師）要求完成，報告在 results/report_20261213/（GEMO3D_1213_進度報告.pptx 12 頁＋講稿.md），數據在 results/kitti_slope_20261213/，程式在 kitti_lane_slope/（說明見其 README）。

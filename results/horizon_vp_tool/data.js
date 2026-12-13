@@ -32,7 +32,10 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 32
+  "auto_support": 32,
+  "limes_lines": null,
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "CARLA_m05",
@@ -67,7 +70,10 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 27
+  "auto_support": 27,
+  "limes_lines": null,
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "CARLA_p00",
@@ -102,7 +108,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 23
+  "auto_support": 23,
+  "limes_lines": [
+   [
+    [
+     385.5,
+     360.4
+    ],
+    [
+     491.4,
+     271.7
+    ]
+   ],
+   [
+    [
+     843.3,
+     360.4
+    ],
+    [
+     736.0,
+     273.2
+    ]
+   ]
+  ],
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "CARLA_p05",
@@ -137,7 +167,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 17
+  "auto_support": 17,
+  "limes_lines": [
+   [
+    [
+     461.6,
+     360.4
+    ],
+    [
+     528.2,
+     304.7
+    ]
+   ],
+   [
+    [
+     786.4,
+     360.4
+    ],
+    [
+     705.9,
+     304.7
+    ]
+   ]
+  ],
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "CARLA_p10",
@@ -172,7 +226,10 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 19
+  "auto_support": 19,
+  "limes_lines": null,
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "KITTI_000150",
@@ -207,7 +264,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 30
+  "auto_support": 30,
+  "limes_lines": [
+   [
+    [
+     355.2,
+     360.4
+    ],
+    [
+     468.1,
+     274.7
+    ]
+   ],
+   [
+    [
+     852.4,
+     360.4
+    ],
+    [
+     737.9,
+     274.7
+    ]
+   ]
+  ],
+  "limes_theta0_deg": -0.026,
+  "limes_status": "measured"
  },
  {
   "id": "KITTI_000792",
@@ -242,7 +323,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 12
+  "auto_support": 12,
+  "limes_lines": [
+   [
+    [
+     422.0,
+     360.4
+    ],
+    [
+     501.6,
+     279.1
+    ]
+   ],
+   [
+    [
+     794.5,
+     360.4
+    ],
+    [
+     707.6,
+     279.1
+    ]
+   ]
+  ],
+  "limes_theta0_deg": -0.461,
+  "limes_status": "measured"
  },
  {
   "id": "KITTI_001350",
@@ -277,7 +382,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 30
+  "auto_support": 30,
+  "limes_lines": [
+   [
+    [
+     438.1,
+     360.4
+    ],
+    [
+     513.7,
+     273.2
+    ]
+   ],
+   [
+    [
+     808.3,
+     360.4
+    ],
+    [
+     717.2,
+     273.2
+    ]
+   ]
+  ],
+  "limes_theta0_deg": 0.415,
+  "limes_status": "measured"
  },
  {
   "id": "KITTI_001356",
@@ -312,7 +441,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 19
+  "auto_support": 19,
+  "limes_lines": [
+   [
+    [
+     347.0,
+     360.4
+    ],
+    [
+     455.2,
+     276.1
+    ]
+   ],
+   [
+    [
+     729.5,
+     360.4
+    ],
+    [
+     664.1,
+     277.6
+    ]
+   ]
+  ],
+  "limes_theta0_deg": -0.257,
+  "limes_status": "measured"
  },
  {
   "id": "KITTI_001450",
@@ -347,7 +500,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 13
+  "auto_support": 13,
+  "limes_lines": [
+   [
+    [
+     446.0,
+     360.4
+    ],
+    [
+     514.4,
+     279.1
+    ]
+   ],
+   [
+    [
+     796.6,
+     360.4
+    ],
+    [
+     714.7,
+     279.1
+    ]
+   ]
+  ],
+  "limes_theta0_deg": 0.145,
+  "limes_status": "measured"
  },
  {
   "id": "KITTI_002202",
@@ -382,7 +559,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 21
+  "auto_support": 21,
+  "limes_lines": [
+   [
+    [
+     430.1,
+     360.4
+    ],
+    [
+     504.3,
+     279.1
+    ]
+   ],
+   [
+    [
+     793.5,
+     360.4
+    ],
+    [
+     710.3,
+     280.5
+    ]
+   ]
+  ],
+  "limes_theta0_deg": -0.139,
+  "limes_status": "measured"
  },
  {
   "id": "KITTI_002907",
@@ -417,7 +618,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 11
+  "auto_support": 11,
+  "limes_lines": [
+   [
+    [
+     339.3,
+     360.4
+    ],
+    [
+     443.2,
+     276.1
+    ]
+   ],
+   [
+    [
+     817.6,
+     360.4
+    ],
+    [
+     727.9,
+     277.6
+    ]
+   ]
+  ],
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "KITTI_003142",
@@ -452,7 +677,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 23
+  "auto_support": 23,
+  "limes_lines": [
+   [
+    [
+     395.6,
+     360.4
+    ],
+    [
+     488.8,
+     276.1
+    ]
+   ],
+   [
+    [
+     795.0,
+     360.4
+    ],
+    [
+     707.2,
+     276.1
+    ]
+   ]
+  ],
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "KITTI_003450",
@@ -487,7 +736,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 24
+  "auto_support": 24,
+  "limes_lines": [
+   [
+    [
+     446.5,
+     360.4
+    ],
+    [
+     528.0,
+     279.1
+    ]
+   ],
+   [
+    [
+     770.9,
+     360.4
+    ],
+    [
+     715.5,
+     279.1
+    ]
+   ]
+  ],
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "KITTI_004129",
@@ -522,7 +795,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 18
+  "auto_support": 18,
+  "limes_lines": [
+   [
+    [
+     431.9,
+     360.4
+    ],
+    [
+     512.3,
+     276.1
+    ]
+   ],
+   [
+    [
+     826.7,
+     360.4
+    ],
+    [
+     725.5,
+     277.6
+    ]
+   ]
+  ],
+  "limes_theta0_deg": -0.506,
+  "limes_status": "measured"
  },
  {
   "id": "KITTI_004693",
@@ -557,7 +854,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 17
+  "auto_support": 17,
+  "limes_lines": [
+   [
+    [
+     446.3,
+     360.4
+    ],
+    [
+     515.1,
+     277.6
+    ]
+   ],
+   [
+    [
+     797.6,
+     360.4
+    ],
+    [
+     715.0,
+     279.1
+    ]
+   ]
+  ],
+  "limes_theta0_deg": 0.175,
+  "limes_status": "measured"
  },
  {
   "id": "KITTI_005210",
@@ -592,7 +913,31 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 12
+  "auto_support": 12,
+  "limes_lines": [
+   [
+    [
+     307.4,
+     360.4
+    ],
+    [
+     433.7,
+     279.1
+    ]
+   ],
+   [
+    [
+     786.4,
+     360.4
+    ],
+    [
+     726.0,
+     279.1
+    ]
+   ]
+  ],
+  "limes_theta0_deg": null,
+  "limes_status": "no_anchor"
  },
  {
   "id": "KITTI_005727",
@@ -627,6 +972,30 @@ window.HVP_DATA = [
     ]
    ]
   ],
-  "auto_support": 20
+  "auto_support": 20,
+  "limes_lines": [
+   [
+    [
+     431.4,
+     360.4
+    ],
+    [
+     512.1,
+     276.1
+    ]
+   ],
+   [
+    [
+     829.2,
+     360.4
+    ],
+    [
+     726.7,
+     277.6
+    ]
+   ]
+  ],
+  "limes_theta0_deg": -0.517,
+  "limes_status": "measured"
  }
 ];

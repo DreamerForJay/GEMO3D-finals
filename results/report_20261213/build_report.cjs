@@ -72,6 +72,9 @@ function text(s, t, x, y, w, h, o = {}) {
 function bullets(s, items, x, y, w, h, o = {}) {
   text(s, paras(items, {bullet: {indent: 18}}), x, y, w, h, Object.assign({fontSize: 20, paraSpaceAfter: 14}, o));
 }
+function numbered(s, items, x, y, w, h, o = {}) {
+  text(s, paras(items, {bullet: {type: 'number', indent: 22}}), x, y, w, h, Object.assign({fontSize: 20, paraSpaceAfter: 14}, o));
+}
 function img(s, f, x, y, w, h, align = 'c') {
   const [pw, ph] = pngSize(f); const r = Math.min(w / pw, h / ph); const iw = pw * r, ih = ph * r;
   const ix = align === 'c' ? x + (w - iw) / 2 : x;
@@ -88,9 +91,50 @@ function table(s, data, o) {
   }})));
   s.addTable(body, Object.assign({border: {type: 'solid', pt: 0.75, color: 'FFFFFF'}, fontSize: 14, margin: 0.05}, o));
 }
+// 說明框：字串＝項目符號（list:'number' 改成編號），{t, o:{bold}}＝小標題（不加符號）
 function box(s, items, x, y, w, h, o = {}) {
-  text(s, paras(items), x, y, w, h, Object.assign({fill: {color: BOX}, margin: 0.15, fontSize: 15}, o));
+  const list = o.list || 'bullet'; delete o.list;
+  let n = 0;
+  const its = items.map(it => {
+    if (typeof it !== 'string') { n = 0; return it; }
+    n += 1;
+    return {t: it, o: {bullet: list === 'number' ? {type: 'number', numberStartAt: n === 1 ? 1 : undefined, indent: 20} : {indent: 16}}};
+  });
+  text(s, paras(its), x, y, w, h, Object.assign({fill: {color: BOX}, margin: 0.15, fontSize: 15, paraSpaceAfter: 6}, o));
 }
+
+// ---------- Office 數學方程式（OMML）----------
+// eq() 先放一個含 @@EQn@@ 的文字框，寫檔後換成 <mc:AlternateContent>：
+// Choice＝PowerPoint 方程式（a14:m，可點開編輯），Fallback＝純文字（不支援方程式的軟體顯示）
+const EQS = [];
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const mr = (t, plain) => `<m:r>${plain ? '<m:rPr><m:sty m:val="p"/></m:rPr>' : ''}<a:rPr lang="en-US" sz="@SZ@" i="${plain ? 0 : 1}"><a:solidFill><a:srgbClr val="1A1A1A"/></a:solidFill><a:latin typeface="Cambria Math" panose="02040503050406030204" pitchFamily="18" charset="0"/><a:cs typeface="Cambria Math" panose="02040503050406030204" pitchFamily="18" charset="0"/></a:rPr><m:t>${esc(t)}</m:t></m:r>`;
+const MI = t => mr(t, false), MT = t => mr(t, true);                          // 變數（斜體）／文字、數字、運算子（正體）
+const SUB = (b, x) => `<m:sSub><m:e>${b}</m:e><m:sub>${x}</m:sub></m:sSub>`;
+const SUP = (b, x) => `<m:sSup><m:e>${b}</m:e><m:sup>${x}</m:sup></m:sSup>`;
+const FR = (a, b) => `<m:f><m:num>${a}</m:num><m:den>${b}</m:den></m:f>`;
+const PAR = x => `<m:d><m:e>${x}</m:e></m:d>`;
+const FN = (name, x) => `<m:func><m:fName>${MT(name)}</m:fName><m:e>${PAR(x)}</m:e></m:func>`;
+function eq(s, omml, fallback, x, y, w, h, sz = 24) {
+  const k = EQS.length; EQS.push({omml: omml.replace(/@SZ@/g, String(sz * 100)), fallback});
+  s.addText(`@@EQ${k}@@`, {x, y, w, h, fontFace: 'Cambria Math', fontSize: sz, color: INK, align: 'center', valign: 'middle', margin: 0, isTextBox: true});
+}
+const MATHNS = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"';
+function eqSwap(xml) {
+  return xml.replace(/<p:sp>(?:(?!<p:sp>).)*?@@EQ(\d+)@@.*?<\/p:sp>/gs, (sp, k) => {
+    const e = EQS[+k];
+    const choice = sp.replace(/<a:p>(?:(?!<a:p>).)*?@@EQ\d+@@.*?<\/a:p>/s,
+      `<a:p><a:pPr algn="ctr"/><a14:m><m:oMathPara ${MATHNS}><m:oMathParaPr><m:jc m:val="centerGroup"/></m:oMathParaPr><m:oMath>${e.omml}</m:oMath></m:oMathPara></a14:m></a:p>`);
+    const fb = sp.replace(`@@EQ${k}@@`, esc(e.fallback));
+    return `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" Requires="a14">${choice}</mc:Choice><mc:Fallback>${fb}</mc:Fallback></mc:AlternateContent>`;
+  });
+}
+// 報告用的四條式子
+const EQ_THETA = MI('θ') + MT('=') + FN('arctan', FR(MI('v') + MT('−') + SUB(MI('c'), MI('y')), SUB(MI('f'), MI('y'))));
+const EQ_ZEST = SUB(MI('z'), MT('est')) + MT('=') + FR(MI('h'), FN('tan', FN('arctan', FR(MI('h'), MI('Z'))) + MT('−') + MT('Δ') + MI('θ')));
+const EQ_ZCORR = SUB(MI('Z'), MT('corr')) + MT('=') + FR(MI('h'), FN('tan', FN('arctan', FR(MI('h'), SUB(MI('Z'), MT('est')))) + MT('+') + SUB(MI('θ'), MT('meas'))));
+const EQ_TSYS = SUB(MI('t'), MT('sys')) + MT('≤') + FR(SUB(MI('Z'), MT('true')) + MT('−') + FR(SUP(MI('V'), MT('2')), MT('2') + MI('a')), MI('V')) + MT('−') + SUB(MI('t'), MT('r'));
+const EQ_ALPHA = MI('α') + MT('=') + FN('arctan', FR(MI('e'), MI('z'))) + MT(',  ') + MI('e') + MT('=') + MI('h') + MT('−') + MI('y');
 
 // 1 封面
 let s = slide(null, '各位老師好，我報告這週的進度。這週都是照上週日開會兩位老師的意見去做的，我一項一項對應著講。');
@@ -100,7 +144,7 @@ text(s, '回應上週會議：角度數量級、KITTI 全資料集坡度、誤�
 // 2 上週意見 → 本週
 s = slide('上週老師的意見，這週怎麼處理',
   '上週老師給了五個意見，我整理成這張表。' +
-  '第一個是郭老師問的，圖跟表的角度好像差了十倍。我核對過了，計算沒有錯，是圖在畫每一張、表在寫平均，等一下第三頁說明。' +
+  '第一個是郭老師問的，圖跟表的角度好像差了十倍。我核對過了，計算沒有錯，是圖在畫每一張、表在寫平均，等一下第三、四頁說明。' +
   '第二個是張老師說車道線抓到人行道邊緣，跟爬坡隊的邏輯不一樣。這週我把爬坡隊的程式整個接進來，用他們的方法重跑。' +
   `第三個是 13 張太少。這週把 KITTI 訓練集 ${lim.images} 張全部跑了，另外也用 KITTI 自己的 3D 標註算了整個資料集的坡度分佈。` +
   '第四個是郭老師建議的誤差補償跟反應時間上界，我把數字算出來了。第五個是計畫書，圖一重畫成可以編輯的檔案，虛擬碼跟表格都精簡了。');
@@ -113,25 +157,44 @@ table(s, [
   ['計畫書太像 AI（張）', '圖一重畫成可編輯檔、精簡表格與虛擬碼', '刪 2 個表、虛擬碼改成 6 行演算法'],
 ], {x: M, y: TOP + 0.1, w: CW, colW: [3.6, 4.6, 3.93], fontSize: 14, rowH: 0.62, leftCols: [0, 1, 2]});
 
-// 3 數量級
-s = slide('角度數量級：沒有算錯，是「平均」和「每一張」的差別',
-  '先回答郭老師的問題。上週那張圖右邊的刻度是負零點六到正零點六，表格寫負零點零四、零點零二，看起來差十倍。' +
-  '我把公式跟資料重新核對，角度只有一條公式，就是 v 減 cy 除以 fy 取反正切，CSV 裡的角度跟從像素重算的完全一樣，沒有弧度跟度混用。' +
-  `差別是：表格寫的是平均，學姊 ${SEN.n} 張平均 ${sg(+SEN.mean_deg)} 度，KITTI 13 張平均 ${sg(+KIT.mean_deg)} 度；圖的刻度是為了把每一張的小點都畫進去。` +
+// 3 角度怎麼算
+s = slide('角度怎麼算：每個符號是什麼',
+  '先把上週那條公式講清楚。θ 等於 arctan 括號 v 減 c_y 除以 f_y。' +
+  'v 是地平線在影像裡的高度，單位是像素，從影像最上面往下數；地平線就是兩條車道線往遠處延長、交在一起的那個點，叫滅點，它所在的那一列。' +
+  'c_y 是光心的高度，就是相機正前方、也就是光軸打到影像的那一列，KITTI 是 172.9 像素，這是相機出廠校正就給的。' +
+  'f_y 是焦距，也是用像素當單位，KITTI 是 721.5 像素。v 減 c_y 是地平線比光心低多少像素，除以焦距就是對邊除以鄰邊，取 arctan 就換回角度。' +
+  '所以這個角度的意思是：相機正前方，跟路面延伸到遠處的方向，兩者的夾角，也就是相機相對路面的俯仰角。正的代表地平線在光心下面，相機往上抬；負的代表相機往下低頭。' +
+  '量級的感覺是：KITTI 上一個像素大約零點零八度。');
+img(s, path.join(KS, 'fig_angle_symbols.png'), M, TOP - 0.1, CW, 3.05);
+eq(s, EQ_THETA, 'θ = arctan((v − c_y) / f_y)', M, TOP + 3.05, 4.6, 1.15, 28);
+box(s, ['v：地平線（滅點）所在的列，從影像頂端往下數的像素',
+  'c_y：光心所在的列＝相機正前方（光軸）打到影像的位置，KITTI 172.9 px',
+  'f_y：焦距，以像素為單位，KITTI 721.5 px',
+  'arctan：把「對邊／鄰邊」的比例換回角度（度）'], M + 4.8, TOP + 3.0, 4.15, 2.15, {fontSize: 13.5, list: 'number'});
+box(s, [{t: 'θ 代表什麼', o: {bold: true}},
+  '相機光軸與「路面往遠處延伸方向」的夾角＝相機相對路面的俯仰角',
+  'θ > 0：地平線在光心下方，相機往上抬；θ < 0：相機往下低頭',
+  '1 px ≈ **0.08°**'], M + 9.1, TOP + 3.0, CW - 9.1, 2.15, {fontSize: 13.5});
+
+// 4 數量級
+s = slide('數量級：表格是「平均」，圖是「每一張」',
+  '再回答郭老師的問題。上週那張圖右邊的刻度是負零點六到正零點六，表格寫負零點零四、零點零二，看起來差十倍。' +
+  '我把資料重新核對，CSV 裡的角度跟從像素重算的完全一樣，沒有弧度跟度混用。' +
+  `差別是：表格寫的是平均，就是圖上黑色那條橫線，學姊 ${SEN.n} 張平均 ${sg(+SEN.mean_deg)} 度，KITTI 13 張平均 ${sg(+KIT.mean_deg)} 度；圖的刻度是為了把每一張的點都畫進去。` +
   `KITTI 每一張其實會晃，標準差 ${f2(KIT.std_deg)} 度，最小 ${sg(+KIT.min_deg)}、最大 ${sg(+KIT.max_deg)}。` +
-  '所以兩個數字都對，但意義不一樣：平均差不多，代表兩邊相機的固定角度一樣；可是單張會晃到零點五度，這個才是影響每一幀距離的部分，也就是郭老師擔心的地方。新的圖我把平均、標準差、範圍都直接標在圖上。');
-img(s, path.join(KS, 'fig_angle_consistency.png'), M, TOP, 7.6, 4.1, 'l');
+  '所以兩個數字都對，但意義不一樣：平均差不多，代表兩邊相機的固定安裝角度一樣；單張會晃到零點五度，這個才是影響每一幀距離的部分。');
+img(s, path.join(KS, 'fig_angle_magnitude.png'), M, TOP, 7.3, 4.1, 'l');
 table(s, [
-  ['', '學姊 CARLA', 'KITTI 13 張'],
+  ['', '學姊 CARLA', 'KITTI'],
   ['張數', SEN.n, KIT.n],
-  ['平均（表格）', sg(+SEN.mean_deg) + '°', sg(+KIT.mean_deg) + '°'],
+  ['平均（上週表格）', sg(+SEN.mean_deg) + '°', sg(+KIT.mean_deg) + '°'],
   ['標準差', f2(SEN.std_deg) + '°', f2(KIT.std_deg) + '°'],
-  ['最小～最大（圖）', `${sg(+SEN.min_deg)}～${sg(+SEN.max_deg)}°`, `${sg(+KIT.min_deg)}～${sg(+KIT.max_deg)}°`],
-], {x: M + 7.85, y: TOP + 0.1, w: 4.28, colW: [1.5, 1.39, 1.39], fontSize: 13, rowH: 0.5, redRows: [4]});
-box(s, ['公式只有一條：θ = atan((v − c_y) / f_y)，從像素重算與 CSV 完全一致',
-  '**平均差不多**：兩邊相機的固定角度一樣',
-  '**單張會晃到 ±0.5°**：這才是影響每一幀距離的部分'], M + 7.85, TOP + 2.85, 4.28, 1.75, {fontSize: 14});
-text(s, `上週把右軸當成數值而沒有標平均，是報告呈現的問題；新圖直接標示平均、標準差與範圍。`, M, TOP + 4.35, CW, 0.5, {fontSize: 14, color: MUTE});
+  ['最小～最大（上週圖）', `${sg(+SEN.min_deg)}～${sg(+SEN.max_deg)}°`, `${sg(+KIT.min_deg)}～${sg(+KIT.max_deg)}°`],
+], {x: M + 7.55, y: TOP + 0.1, w: 4.58, colW: [1.8, 1.39, 1.39], fontSize: 13, rowH: 0.45, redRows: [4]});
+box(s, ['**沒有算錯**：CSV 與像素重算一致，沒有弧度／度混用',
+  '平均差不多 → 兩邊相機的**固定安裝角度一樣**',
+  '單張會晃到 **±0.5°** → 這才是影響每一幀距離的部分',
+  '上週問題在呈現：圖沒標平均；新圖直接標出'], M + 7.55, TOP + 2.55, 4.58, 2.3, {fontSize: 14});
 
 // 4 爬坡隊車道線
 s = slide('改用爬坡隊的車道線方法（LIMES），跑完整個 KITTI',
@@ -163,7 +226,12 @@ s = slide('KITTI 全資料集：前方路面角度分佈',
   `有兩台以上有效車輛的影像有 ${PA.n} 張，角度的標準差 ${f2(PA.std)} 度，${pct(PA.frac_abs_gt_0p5)} 的影像超過正負零點五度，${pct(PA.frac_abs_gt_1)} 超過一度，最大大概 ${f2(Math.max(Math.abs(PA.min), PA.max), 1)} 度。` +
   '藍色是爬坡隊方法量到的 θ0，因為程式會丟掉超過一度的，所以比較窄。' +
   '這邊的結論是：KITTI 雖然大部分是平路，但每一張的角度不是零，常常有零點五度以上。');
-img(s, path.join(KS, 'fig_kitti_distribution.png'), M, TOP, CW, 3.9);
+img(s, path.join(KS, 'fig_kitti_distribution.png'), M, TOP, 8.3, 3.9, 'l');
+text(s, '3D 標註等效角（每台車）', M + 8.5, TOP + 0.05, CW - 8.5, 0.35, {fontSize: 15, bold: true});
+eq(s, EQ_ALPHA, 'α = arctan(e/z),  e = h − y', M + 8.5, TOP + 0.45, CW - 8.5, 0.9, 18);
+box(s, ['z：車的距離；y：車底高度（KITTI 標註，相機座標往下為正）',
+  'h：相機高 1.65 m；e：車底比相機正下方的水平面高多少',
+  '每張影像用最小平方擬合成一個角度'], M + 8.5, TOP + 1.45, CW - 8.5, 2.4, {fontSize: 13});
 table(s, [
   ['', '張數', '標準差', '|角度| > 0.5°', '|角度| > 1°', '|角度| > 2°', '最大'],
   ['3D 標註等效角（每張）', PA.n, f2(PA.std) + '°', pct(PA.frac_abs_gt_0p5), pct(PA.frac_abs_gt_1), pct(PA.frac_abs_gt_2), f2(Math.max(Math.abs(PA.min), PA.max), 1) + '°'],
@@ -196,7 +264,9 @@ table(s, [
   ['Δθ', '10 m', '30 m', '50 m'],
   ...['0.1', '0.2', '0.3', '0.5', '1.0'].map(d => [`+${d}°`, f2(et[d]['10']), f2(et[d]['30'], 1), et[d]['50'] == null ? '—' : f2(et[d]['50'], 1)]),
 ], {x: M + 7.6, y: TOP + 0.1, w: 4.53, colW: [1.0, 1.1, 1.2, 1.23], fontSize: 14, rowH: 0.5, redRows: [3]});
-text(s, '單位：公尺（估太遠的量）；相機高 1.65 m', M + 7.6, TOP + 3.25, 4.53, 0.4, {fontSize: 13, color: MUTE});
+text(s, '單位：公尺（估太遠的量）', M + 7.6, TOP + 3.2, 4.53, 0.35, {fontSize: 13, color: MUTE});
+eq(s, EQ_ZEST, 'z_est = h / tan(arctan(h/Z) − Δθ)', M + 7.6, TOP + 3.55, 4.53, 0.95, 20);
+text(s, 'h＝相機高 1.65 m，Z＝實際距離，Δθ＝角度誤差', M + 7.6, TOP + 4.5, 4.53, 0.35, {fontSize: 13, color: MUTE, align: 'center'});
 
 // 8 補償
 s = slide('補償：量得到當下角度，就能把誤差拉回來',
@@ -210,9 +280,10 @@ table(s, [
   ['不補償（KITTI 實際角度）', f2(eb.no_comp_at_50m.median_abs, 1) + ' m', eb.no_comp_at_50m.p95_abs > 999 ? '超過地平線' : f2(eb.no_comp_at_50m.p95_abs, 1) + ' m'],
   ...sigKeys.map(k => [`補償後，角度量測誤差 ${f2(+k, 2)}°`, f2(comp[k].median_abs, 1) + ' m', f2(comp[k].p95_abs, 1) + ' m']),
 ], {x: M, y: TOP + 0.1, w: 8.2, colW: [4.0, 2.1, 2.1], fontSize: 15, rowH: 0.55, redRows: [2]});
-box(s, [{t: '補償式', o: {bold: true}}, 'Z_corr = h / tan(atan(h / Z_est) + θ_meas)', ' ',
-  '補償後只剩「角度量測誤差」', `目前 LIMES vs 標註：約 **${f2(SIGM)}°**`, '目標：**0.1° 等級**'],
-  M + 8.5, TOP + 0.1, CW - 8.5, 3.6, {fontSize: 15});
+text(s, '補償式（每一幀用量到的角度反算）', M + 8.5, TOP + 0.1, CW - 8.5, 0.35, {fontSize: 15, bold: true});
+eq(s, EQ_ZCORR, 'Z_corr = h / tan(arctan(h/Z_est) + θ_meas)', M + 8.5, TOP + 0.5, CW - 8.5, 1.0, 18);
+box(s, ['補償後只剩「角度量測誤差」', `目前 LIMES vs 標註：約 **${f2(SIGM)}°**`, '目標：**0.1° 等級**'],
+  M + 8.5, TOP + 1.65, CW - 8.5, 2.1, {fontSize: 15, list: 'number'});
 text(s, `不補償的 ${pct(eb.no_comp_at_50m.frac_horizon_or_beyond)} 影像在 50 m 處車底已落在地平線上方（角度超過 atan(1.65/50)≈1.9°），用接地點推不出距離。模擬假設量測誤差為常態分佈。`,
   M, TOP + 4.3, CW, 0.6, {fontSize: 13, color: MUTE});
 
@@ -229,8 +300,10 @@ table(s, [
     return [`${v} km/h`, d === 0 ? '0°（無誤差）' : `${f2(d, 2)}°`, f2(r.z_true, 1) + ' m', f2(r.t_total_simple_s, 1) + ' s', f2(r.t_lost_by_error_s, 2) + ' s', r.t_sys_max_s > 0 ? f2(r.t_sys_max_s, 2) + ' s' : '來不及'];
   })),
 ], {x: M, y: TOP + 0.05, w: CW, colW: [1.6, 1.9, 1.9, 2.2, 2.2, 2.33], fontSize: 13, rowH: 0.38, redRows: [2]});
-text(s, `假設：系統估計距離 50 m；駕駛反應 1.5 s；減速度 6 m/s²；上界 = (實際距離 − v²/2a)/v − 1.5 s。${f2(P95, 2)}° 為 KITTI 標註等效角 |角度| 的 95 百分位。`,
-  M, TOP + 4.85, CW, 0.5, {fontSize: 13, color: MUTE});
+eq(s, EQ_TSYS, 't_sys ≤ (Z_true − V²/(2a)) / V − t_r', M, TOP + 3.95, 5.0, 1.15, 22);
+box(s, ['系統估計距離 50 m；V＝車速；a＝減速度 6 m/s²；t_r＝駕駛反應 1.5 s',
+  `${f2(P95, 2)}° 為 KITTI 標註等效角 |角度| 的 95 百分位`],
+  M + 5.2, TOP + 3.95, CW - 5.2, 1.15, {fontSize: 13.5});
 
 // 10 計畫書修改
 s = slide('國科會計畫書修改（張老師的意見）',
@@ -264,13 +337,17 @@ box(s, [{t: '限制', o: {bold: true, fontSize: 18}},
 
 // 12 下一步
 s = slide('下一步',
-  '下一步有三個。第一個是跟爬坡隊拿他們在 OpenLane 微調的權重，這樣可以量到 45 公尺，遠處的坡度才量得到。' +
-  '第二個是把量到的角度真的接進 GEMO3D 做補償，在 KITTI 上算補償前後的距離誤差，不只是模擬。' +
-  '第三個是計畫書我自己再從頭讀一遍，把剩下太像 AI 的句子改掉，第九、十張圖裡面還有純文字的下標，也要重畫。');
-bullets(s, [
+  '下一步我排了五個，照優先順序。第一個是 GEMO3D 在 KITTI 上 AP 幾乎是零的問題，上次診斷是 tight-fit 把距離推遠，所以要關掉 tight-fit 重跑一次 AP。' +
+  '第二個是把爬坡隊量到的每一幀角度真的接進 GEMO3D 做補償，在 KITTI 上算補償前後的距離誤差，不只是模擬。' +
+  '第三個是跟爬坡隊拿他們在 OpenLane 微調的權重，這樣可以量到 45 公尺，遠處的坡度才量得到。' +
+  '第四個是地平線量測工具，車道線已經改成爬坡隊的抓法，接下來要把 13 張 KITTI 一張一張人工確認。' +
+  '第五個是計畫書我自己再從頭讀一遍，第十、十一張圖裡面還有純文字的下標，也要重畫。');
+numbered(s, [
+  'KITTI 關閉 tight-fit 重跑 AP（GEMO3D 在 KITTI AP≈0 的主因）',
+  '把爬坡隊量到的逐幀角度接進 GEMO3D 補償，實測補償前後的距離誤差',
   '向爬坡隊取得 OpenLane 微調權重（ft_B_full_ep10），量到 45 m 的遠處坡度',
-  '把逐幀角度接進 GEMO3D 做補償，在 KITTI 實測補償前後的距離誤差',
-  '計畫書：自己通讀一遍再改；重畫圖 10、11（舊圖 9、10）內的純文字下標',
+  '地平線量測工具已改用爬坡隊車道線：13 張 KITTI 逐張人工確認',
+  '計畫書：自己通讀再改；重畫圖 10、11（舊圖 9、10）內的純文字下標',
 ], M + 0.3, TOP + 0.3, CW - 0.6, 4.6);
 
 fs.writeFileSync(path.join(DIR, '講稿.md'), '# 1213 進度報告 講稿\n\n數字全部由 build_report.cjs 從 results/kitti_slope_20261213 的結果檔讀入。\n\n' +
@@ -282,7 +359,7 @@ pres.write({outputType: 'nodebuffer'}).then(async buf => {
   const PPR = /<a:pPr\b[^>]*\/>|<a:pPr\b[^>]*>.*?<\/a:pPr>/g;
   for (const name of Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))) {
     const xml = await zip.file(name).async('string');
-    zip.file(name, xml.replace(/<a:p>.*?<\/a:p>/gs, para => { let first = true; return para.replace(PPR, m => first ? (first = false, m) : ''); }));
+    zip.file(name, eqSwap(xml).replace(/<a:p>.*?<\/a:p>/gs, para => { let first = true; return para.replace(PPR, m => first ? (first = false, m) : ''); }));
   }
   fs.writeFileSync(OUTF, await zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'}));
   console.log('wrote', OUTF);

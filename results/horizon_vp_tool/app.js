@@ -8,8 +8,20 @@ let cur = 0, imgs = {}, sel = null, drag = null;
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
-const st = e => S[e.id] || {lines: JSON.parse(JSON.stringify(e.auto_lines)), status: 'auto'};
-const setSt = (e, v) => { S[e.id] = v; save(); };
+// 線來源：limes＝爬坡隊 LIMES 自車道線（近場直線段，預設）；hough＝舊版自動偵測（2026-12-06）
+let SRC = localStorage.getItem(KEY + '_src') || 'limes';
+const srcOf = e => (SRC === 'limes' && e.limes_lines) ? 'limes' : 'hough';
+const autoOf = e => srcOf(e) === 'limes' ? e.limes_lines : e.auto_lines;
+const sk = e => srcOf(e) === 'limes' ? e.id + '|limes' : e.id;   // 舊版調整紀錄沿用 e.id
+const st = e => S[sk(e)] || {lines: JSON.parse(JSON.stringify(autoOf(e))), status: 'auto'};
+const setSt = (e, v) => { S[sk(e)] = v; save(); };
+const SRCNAME = {limes: '爬坡隊 LIMES', hough: '舊版 Hough'};
+function setSrc(v) {
+  SRC = v; localStorage.setItem(KEY + '_src', v); sel = null;
+  document.querySelectorAll('.srcSel').forEach(x => x.value = v);
+  renderList(); draw(); if (document.getElementById('tab-compare').classList.contains('on')) renderCompare();
+}
+window.setSrc = setSrc;
 
 // ---------- 幾何 ----------
 const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
@@ -55,7 +67,9 @@ function renderList() {
       const d = document.createElement('div');
       d.className = 'item' + (i === cur ? ' on' : '');
       const label = ds === 'CARLA' ? `${e.name} <small class="v">真值 ${fmt(e.gt_pitch, 0)}°</small>` : e.name;
-      d.innerHTML = `<span class="nm">${label}</span><span class="v">${m.ok ? fmt(m.pitch) + '°' : '—'}<span class="badge ${b[0]}">${b[1]}</span></span>`;
+      const fb = SRC === 'limes' && srcOf(e) === 'hough' ? ' <small class="v" title="LIMES 沒抓到自車道左右一對線，改用舊版 Hough">（Hough）</small>' : '';
+      const qw = SRC === 'limes' && srcOf(e) === 'limes' && e.dataset === 'KITTI' && e.limes_theta0_deg == null ? ' <small class="v" title="LIMES 近場品質檢查未通過，線段短或彎，角度僅供參考">⚠</small>' : '';
+      d.innerHTML = `<span class="nm">${label}${fb}${qw}</span><span class="v">${m.ok ? fmt(m.pitch) + '°' : '—'}<span class="badge ${b[0]}">${b[1]}</span></span>`;
       d.onclick = () => { cur = i; sel = null; renderList(); draw(); };
       el.appendChild(d);
     });
@@ -124,6 +138,8 @@ function draw() {
     document.getElementById('rY').textContent = m.ok ? m.y.toFixed(1) + ' px' : '—';
     document.getElementById('rPct').textContent = m.ok ? m.pct.toFixed(2) + ' %（H = ' + e.H + '）' : '—';
     document.getElementById('rK').textContent = `${e.cy.toFixed(1)}／${e.fy.toFixed(1)}`;
+    document.getElementById('rSrc').textContent = SRCNAME[srcOf(e)] + (SRC === 'limes' && srcOf(e) === 'hough' ? '（LIMES 沒抓到線對）' : '');
+    document.getElementById('rTh').textContent = e.limes_theta0_deg == null ? '未通過品質檢查' : `${fmt(-e.limes_theta0_deg)}°（θ0 = ${fmt(e.limes_theta0_deg)}°，正＝低頭）`;
     document.getElementById('rGtL').style.display = document.getElementById('rGt').style.display = e.gt_pitch == null ? 'none' : '';
     document.getElementById('rGt').textContent = e.gt_pitch == null ? '' : `${fmt(e.gt_pitch, 1)}°（誤差 ${fmt(m.err)}°）`;
     document.getElementById('rSens').textContent =
@@ -218,7 +234,7 @@ $('bPrev').onclick = () => nav(-1);
 $('bNext').onclick = () => nav(1);
 $('bOk').onclick = () => { const e = D[cur], t = st(e); t.status = 'ok'; setSt(e, t); nav(1); };
 $('bEx').onclick = () => { const e = D[cur], t = st(e); t.status = t.status === 'ex' ? 'adj' : 'ex'; setSt(e, t); renderList(); draw(); };
-$('bReset').onclick = () => { delete S[D[cur].id]; save(); sel = null; renderList(); draw(); };
+$('bReset').onclick = () => { delete S[sk(D[cur])]; save(); sel = null; renderList(); draw(); };
 $('bPng').onclick = () => {
   const e = D[cur];
   getImg(e, im => {
@@ -253,7 +269,7 @@ function renderCompare() {
   const ks = stats(kit.map(r => r.m.pitch)), c0 = car.find(r => r.e.gt_pitch === 0);
   const maxErr = car.length ? Math.max(...car.map(r => Math.abs(r.m.err))) : null;
   const nUnchecked = R.filter(r => r.m.s.status === 'auto').length;
-  let h = '';
+  let h = `<div class="muted">目前車道線來源：<b>${SRCNAME[SRC]}</b>（LIMES 沒抓到線對的影像自動用 Hough，表格「線來源」欄可看）</div>`;
   if (maxErr != null) h += `<div>✅ <b>方法可信</b>：CARLA ${car.length} 個已知角度，估計值和真值的最大誤差為 <b>${maxErr.toFixed(2)}°</b>。</div>`;
   if (ks) h += `<div>📷 <b>KITTI 俯仰角</b>：${ks.n} 張平直路段，平均 <b>${fmt(ks.mean)}°</b>，標準差 ${ks.sd.toFixed(2)}°，範圍 ${fmt(ks.min)}～${fmt(ks.max)}°。</div>`;
   if (ks && c0) {
@@ -265,9 +281,9 @@ function renderCompare() {
   $('summary').innerHTML = h;
   chartA($('chA').getContext('2d'), car);
   chartB($('chB').getContext('2d'), kit, ks, c0);
-  let t = '<tr><th>影像</th><th>狀態</th><th>地平線 Y (px)</th><th>佔高度 %</th><th>cy</th><th>估計 pitch (°)</th><th>真值 (°)</th><th>誤差 (°)</th></tr>';
+  let t = '<tr><th>影像</th><th>線來源</th><th>狀態</th><th>地平線 Y (px)</th><th>佔高度 %</th><th>cy</th><th>估計 pitch (°)</th><th>真值 (°)</th><th>誤差 (°)</th></tr>';
   R.forEach(({e, m}) => {
-    t += `<tr><td>${e.dataset} ${e.name}</td><td>${BADGE[m.s.status][1]}</td><td>${m.ok ? m.y.toFixed(1) : '—'}</td><td>${m.ok ? m.pct.toFixed(2) : '—'}</td><td>${e.cy.toFixed(1)}</td><td>${m.ok ? fmt(m.pitch) : '—'}</td><td>${fmt(e.gt_pitch, 1)}</td><td>${fmt(m.err)}</td></tr>`;
+    t += `<tr><td>${e.dataset} ${e.name}</td><td>${SRCNAME[srcOf(e)]}</td><td>${BADGE[m.s.status][1]}</td><td>${m.ok ? m.y.toFixed(1) : '—'}</td><td>${m.ok ? m.pct.toFixed(2) : '—'}</td><td>${e.cy.toFixed(1)}</td><td>${m.ok ? fmt(m.pitch) : '—'}</td><td>${fmt(e.gt_pitch, 1)}</td><td>${fmt(m.err)}</td></tr>`;
   });
   $('tbl').innerHTML = t;
 }
@@ -338,4 +354,5 @@ $('bChart').onclick = () => {
   dl(c.toDataURL('image/png'), 'horizon_compare_charts.png');
 };
 
+document.querySelectorAll('.srcSel').forEach(x => x.value = SRC);
 renderList(); draw();
