@@ -1,0 +1,4 @@
+bin,n,flat_mae,flat_median_abs,flat_median_signed,flat_n_inf,flat_rel_mae_pct,comp_mae,comp_median_abs,comp_median_signed,comp_n_inf,comp_rel_mae_pct,ideal_mae,ideal_median_abs,ideal_median_signed,ideal_n_inf,ideal_rel_mae_pct
+5-20 m,2841,1.218,0.843,-0.219,0,8.371,1.071,0.701,-0.105,0,7.432,0.964,0.630,-0.050,0,6.825
+20-40 m,4205,6.052,3.457,-1.707,4,19.400,6.148,2.549,-1.051,2,19.306,3.233,1.491,-0.343,1,10.496
+40-70 m,3135,15.632,9.326,-5.865,9,29.627,34.756,6.786,-3.327,4,69.007,5.933,3.038,0.242,2,11.277

@@ -1,3 +1,14 @@
+## 2026-12-13（第三批）報告重做：動畫、極值、真實資料補償、上週 vs 本週
+
+依使用者回饋（第 3 頁看不懂、θ0 與等效角難懂、要動畫與方程式、要極值的表＋圖＋實際影像、要像 CVGIP 論文的補償數據圖、要比較上週與本週方法），1213 報告改為 19 頁（results/report_20261213/，講稿.md 同步）。
+- **動畫（GIF，PowerPoint 放映會動，PDF／LibreOffice 只顯示第一張）**：kitti_lane_slope/make_gifs.py → gif_theta.gif（相機轉、地平線動、θ）、gif_theta0.gif（爬坡隊用車道寬度隨列線性變窄延長到 0 找地平線；005727 算得 θ0 −0.50°，程式 −0.52°）、gif_equiv.gif（車底高 e、等效角 α、平地假設估錯距離）。
+- **方程式**：θ、平均、標準差、w(v)、θ0、α、z_est、共同曲線、Z_comp、t_sys 皆為 PowerPoint 方程式（OMML＋純文字 fallback）。說明框改為編號／項目符號，小標題加底線。
+- **極值**：kitti_lane_slope/extremes.py（≥3 台車、擬合殘差 < 0.15 m、最遠車 ≥ 30 m）→ extremes.csv、fig_extremes_hist.png、fig_extremes_images.png。地平線在光心上方最大 005103（+3.04°、38 px；最遠 59 m 車底在光心上方，平地假設推不出距離）；下方最大 001224（−2.29°、29 px；45 m 估成 21 m）；最小 005707（0.00°；42 m 估成 45 m）。極值影像 LIMES 皆未通過品質檢查（|θ0|>1° 被丟）。
+- **真實資料的誤差發現與補償（仿 CVGIP 圖 3、4）**：kitti_lane_slope/compensation_real.py。用標註車底模擬「假設路平」的接地點測距（只隔離角度誤差，非 GEMO3D 輸出），3258 張（LIMES θ0 通過）、10,181 台車。20–30 m 的誤差隨 θ0 增加且與幾何公式一致；以 x = θ0/arctan(h/Z) 正規化後各距離疊在共同曲線 1/(1−x)。用 LIMES θ0 補償 Z_comp = h/tan(β+θ0)：中位數 |誤差| 5–20 m 0.84→0.70、20–40 m 3.46→2.55、40–70 m 9.33→6.79 m（約 −26～27%）；但 40–70 m 平均誤差 15.6→34.8 m 變大（接近地平線的車被放大）。標註角度 in-sample 上限 40–70 m 中位數 3.04 m。輸出 compensation_real.json、comp_bins.csv、fig_comp_*.png。
+- **上週 Hough vs 本週爬坡隊（同 13 張）**：kitti_lane_slope/hough_vs_limes.py → hough_vs_limes.csv／.json、fig_hough_vs_limes.png。與 3D 標註等效角（品質通過且有標註 7 張）：爬坡隊相關 0.96、平均差 0.19°；Hough 相關 0.51、平均差 0.41°；004129、005727 Hough 正負號相反。
+- 更正：上一批寫「品質未過 3 張」應為 4 張（含 003142）。量測工具 README 已補爬坡隊線說明。
+- 限制：補償為標註模擬，未接 GEMO3D；理想上限用 GT 擬合角，只當參考；PPT 未在 PowerPoint 實機開啟。
+
 ## 2026-12-13（第二批）報告排版、工具改用爬坡隊車道線、未完成規格
 
 - 1213 報告改為 13 頁：原第 3 頁拆成「角度怎麼算（符號圖＋編號說明）」與「數量級（平均 vs 每一張）」；θ、z_est、Z_corr、t_sys、α 改為 PowerPoint 方程式（OMML，附純文字 fallback）；說明框改成項目符號／編號清單。新圖由 kitti_lane_slope/fig_angle_explain.py 產生（fig_angle_symbols.png、fig_angle_magnitude.png）。validate.py 通過，LibreOffice 7.3 轉圖可見方程式；未在 PowerPoint 實機開啟。
